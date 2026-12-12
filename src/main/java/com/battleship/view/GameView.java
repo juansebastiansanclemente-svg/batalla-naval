@@ -210,10 +210,12 @@ public final class GameView extends StackPane {
 
         Label hint = new Label("Acierta para conservar el turno · Agua cede el turno");
         hint.getStyleClass().add("footer-hint");
+        Label autosave = new Label("● Autoguardado");
+        autosave.getStyleClass().add("autosave-pill");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox footer = new HBox(16, messageBox, spacer, hint);
+        HBox footer = new HBox(16, messageBox, spacer, autosave, hint);
         footer.setAlignment(Pos.CENTER_LEFT);
         footer.getStyleClass().add("status-bar");
         footer.setPadding(new Insets(11, 16, 11, 16));
@@ -390,7 +392,7 @@ public final class GameView extends StackPane {
         GameState state = controller.getState();
         if (state != null && state.getStatus().isInProgress()
                 && !Alerts.confirm("Volver al menú", "¿Abandonar la partida?",
-                "La partida en curso se perderá.")) {
+                "La partida queda guardada y podrás continuarla después.")) {
             return;
         }
         stopMachineDelay();
