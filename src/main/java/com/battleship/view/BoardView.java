@@ -32,9 +32,10 @@ import javafx.scene.shape.StrokeLineCap;
  */
 public final class BoardView extends StackPane {
 
-    /** Size of each individual cell in pixels. */
+    /** Default size of each individual cell in pixels. */
     public static final double CELL_SIZE = 34;
 
+    private final double cellSize;
     private final GridPane grid = new GridPane();
     private final CellView[][] cellViews = new CellView[Board.SIZE][Board.SIZE];
     private Board board;
@@ -53,8 +54,23 @@ public final class BoardView extends StackPane {
      * @param interactive whether cells react to the mouse
      */
     public BoardView(boolean revealShips, boolean interactive) {
+        this(revealShips, interactive, CELL_SIZE);
+    }
+
+    /**
+     * Creates a board view with a custom cell size.
+     *
+     * <p>A smaller cell size is useful for compact contexts such as the HU-3
+     * verification dialog.</p>
+     *
+     * @param revealShips whether intact ships should be visible
+     * @param interactive whether cells react to the mouse
+     * @param cellSize    side of every cell in pixels
+     */
+    public BoardView(boolean revealShips, boolean interactive, double cellSize) {
         this.revealShips = revealShips;
         this.interactive = interactive;
+        this.cellSize = cellSize;
         getStyleClass().add("board-view");
         grid.getStyleClass().add("board-grid");
         grid.setHgap(2);
@@ -86,7 +102,7 @@ public final class BoardView extends StackPane {
     private javafx.scene.control.Label createLabel(String text, String styleClass) {
         javafx.scene.control.Label label = new javafx.scene.control.Label(text);
         label.getStyleClass().addAll("board-label", styleClass);
-        label.setPrefSize(CELL_SIZE, CELL_SIZE);
+        label.setPrefSize(cellSize, cellSize);
         label.setAlignment(Pos.CENTER);
         GridPane.setHalignment(label, HPos.CENTER);
         return label;
@@ -233,9 +249,9 @@ public final class BoardView extends StackPane {
             this.coordinate = coordinate;
             this.tooltip = new Tooltip(coordinate.toNotation());
             Tooltip.install(this, tooltip);
-            setPrefSize(CELL_SIZE, CELL_SIZE);
-            setMinSize(CELL_SIZE, CELL_SIZE);
-            setMaxSize(CELL_SIZE, CELL_SIZE);
+            setPrefSize(cellSize, cellSize);
+            setMinSize(cellSize, cellSize);
+            setMaxSize(cellSize, cellSize);
             getStyleClass().add("cell");
             setOnMouseClicked(event -> {
                 if (interactive && onCellClicked != null) {
@@ -276,7 +292,7 @@ public final class BoardView extends StackPane {
             getStyleClass().add(stateClass);
 
             if (showShip) {
-                getChildren().add(ShipFigure.create(ship, coordinate, state, CELL_SIZE));
+                getChildren().add(ShipFigure.create(ship, coordinate, state, cellSize));
             }
             if (previewOk) {
                 getStyleClass().add("cell-preview-ok");
@@ -291,8 +307,9 @@ public final class BoardView extends StackPane {
         }
 
         private void addMissMark() {
-            Line first = new Line(9, 9, CELL_SIZE - 9, CELL_SIZE - 9);
-            Line second = new Line(CELL_SIZE - 9, 9, 9, CELL_SIZE - 9);
+            double inset = cellSize * 0.26;
+            Line first = new Line(inset, inset, cellSize - inset, cellSize - inset);
+            Line second = new Line(cellSize - inset, inset, inset, cellSize - inset);
             for (Line line : new Line[]{first, second}) {
                 line.setStroke(ViewPalette.MISS);
                 line.setStrokeWidth(2.2);

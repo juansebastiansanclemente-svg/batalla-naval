@@ -3,6 +3,7 @@ package com.battleship.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.battleship.model.Board;
@@ -52,6 +53,18 @@ class GameControllerTest {
         assertTrue(controller.startBattle());
         assertEquals(GameStatus.IN_PROGRESS, controller.getState().getStatus());
         assertTrue(controller.canHumanFire());
+    }
+
+    @Test
+    void opponentBoardIsOnlyAvailableDuringSetup() {
+        controller.createGame("Ana");
+
+        assertEquals(ShipType.totalShips(), controller.previewMachineBoard().getShips().size());
+
+        controller.randomizeHumanFleet();
+        controller.startBattle();
+
+        assertThrows(IllegalStateException.class, () -> controller.previewMachineBoard());
     }
 
     @Test
