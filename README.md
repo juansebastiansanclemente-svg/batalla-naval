@@ -1,14 +1,5 @@
-# Batalla Naval
-
-Juego de estrategia para un jugador contra la máquina, desarrollado como
-**Miniproyecto 4** de la asignatura *Fundamentos de Programación Orientada a
-Eventos (750014C)*.
-
-El jugador despliega su flota en un tablero de 10 × 10 y dispara sobre el
-territorio enemigo intentando hundir los diez barcos de la máquina. La máquina
-coloca su flota y dispara de forma autónoma.
-
----
+# Integrantes
+Juan David Silva Restrepo - Juan Sebastian Sanclemente - Eduardo Ruales
 
 ## Características
 
@@ -25,56 +16,6 @@ coloca su flota y dispara de forma autónoma.
 - Guardado automático después de cada jugada (HU-5).
 - Al iniciar, opción de continuar la última partida o comenzar una nueva (HU-6).
 - Documentación Javadoc en todas las clases públicas.
-
----
-
-## Requisitos
-
-- **JDK 17 o superior** (el proyecto compila con `source`/`target` 17 y JavaFX
-  17). No funciona con Java 8.
-- **Maven Wrapper** incluido (`mvnw.cmd` / `mvnw`). No es necesario instalar
-  Maven.
-- Sistema operativo con entorno gráfico (Windows, macOS o Linux).
-
----
-
-## Cómo ejecutar
-
-Windows (PowerShell):
-
-```powershell
-$env:JAVA_HOME="C:\ruta\al\jdk-17"
-.\mvnw.cmd javafx:run
-```
-
-macOS / Linux:
-
-```bash
-JAVA_HOME=/ruta/al/jdk-17 ./mvnw javafx:run
-```
-
-> El plugin de JavaFX descarga automáticamente las dependencias de JavaFX 17
-> declaradas en `pom.xml`.
-
-### Pruebas
-
-```powershell
-.\mvnw.cmd test
-```
-
-```bash
-./mvnw test
-```
-
-### Javadoc
-
-```powershell
-.\mvnw.cmd javadoc:javadoc
-```
-
-La documentación se genera en `target/site/apidocs/index.html`.
-
----
 
 ## Cómo jugar
 
@@ -108,61 +49,6 @@ La documentación se genera en `target/site/apidocs/index.html`.
 - Los barcos no pueden superponerse ni salir del tablero.
 - Una vez iniciada la partida, los barcos no se pueden mover.
 
----
-
-## Arquitectura
-
-El proyecto sigue el patrón **Modelo–Vista–Controlador (MVC)**:
-
-```
-Vista (JavaFX)  ──acciones──▶  Controlador  ──reglas──▶  Modelo
-      ▲                            │                        │
-      └──────── eventos ───────────┴──── GameListener ◀──────┘
-```
-
-| Paquete                 | Responsabilidad                                                        |
-| ----------------------- | ---------------------------------------------------------------------- |
-| `com.battleship.model`  | Tablero, barcos, coordenadas, estado completo, historial y estrategia. |
-| `com.battleship.controller` | `GameController`: creación, turnos, disparos, avisos y persistencia. |
-| `com.battleship.view`   | Pantallas, tableros, figuras 2D, diálogos y navegación.                |
-| `com.battleship.persistence` | Guardado/carga en archivos serializables y planos.                |
-
-La vista nunca modifica el modelo directamente: llama al controlador y se
-actualiza mediante `GameListener`. El modelo no depende de JavaFX.
-
----
-
-## Patrones de diseño
-
-### Factory Method — creacional
-
-`ShipFigure.create(...)` es el punto de creación de las figuras 2D. Según el
-tipo de barco y su estado construye un `Group` de JavaFX con las formas
-adecuadas (casco, ojos de buey, proa, vela, explosión o cruz de hundido). La
-vista no conoce los detalles de construcción de cada figura.
-
-### Adapter — estructural
-
-`FileGameRepository` adapta la API de archivos de Java (`ObjectOutputStream`,
-`Files`, `Path`) a la interfaz de dominio `GameRepository`. El controlador trabaja
-con `save/load/summary/clear` y desconoce si el almacenamiento es un archivo, una
-base de datos o memoria.
-
-### Strategy — de comportamiento
-
-`ShotStrategy` define cómo elige la máquina su próximo disparo.
-`RandomShotStrategy` es la implementación actual. El controlador depende de la
-interfaz, por lo que se puede sustituir por una estrategia más inteligente sin
-tocar las reglas del juego.
-
-### Observer — de comportamiento (adicional)
-
-`GameController` notifica a los `GameListener` registrados cuando cambia el
-estado, cuando hay un mensaje o cuando termina la partida. `GameView` y
-`PlacementView` se suscriben para refrescar la interfaz.
-
----
-
 ## Persistencia
 
 El guardado automático escribe dos archivos en la carpeta `saves/` (ignorada por
@@ -195,20 +81,6 @@ guardado=2026-12-12T18:30:00Z
 - Si el archivo está corrupto, se informa al jugador y se permite empezar de
   nuevo sin cerrar la aplicación.
 
----
-
-## Historias de usuario
-
-| HU   | Funcionalidad                        | Estado |
-| ---- | ------------------------------------ | ------ |
-| HU-1 | Colocación de barcos                 | ✅     |
-| HU-2 | Realización de disparos              | ✅     |
-| HU-3 | Visualización del tablero enemigo    | ✅     |
-| HU-4 | Inteligencia artificial de la máquina | ✅     |
-| HU-5 | Guardado automático del juego        | ✅     |
-| HU-6 | Inicio del juego y continuación      | ✅     |
-
----
 
 ## Estructura del proyecto
 
@@ -272,6 +144,3 @@ batalla-naval/
 - **Git / GitHub** con ramas y Pull Requests por historia de usuario
 
 ---
-
-Proyecto académico para la asignatura *Fundamentos de Programación Orientada a
-Eventos (750014C)* — Miniproyecto 4.
