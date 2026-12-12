@@ -19,6 +19,11 @@ import javafx.scene.shape.StrokeLineCap;
  * <p>The figure is composed of rectangles, circles, polygons and lines. It is
  * rendered cell by cell so a multi-cell ship looks continuous on the board.</p>
  *
+ * <p>The public {@link #create(Ship, Coordinate, CellState, double)} method acts
+ * as a factory method: the view asks for a node and this class decides how to
+ * build the hull, bow, sail and damage marks for each ship type (creational
+ * pattern).</p>
+ *
  * @author Batalla Naval team
  */
 public final class ShipFigure {

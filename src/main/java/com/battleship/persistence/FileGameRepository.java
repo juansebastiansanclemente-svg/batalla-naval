@@ -32,6 +32,11 @@ import java.util.Optional;
  * so an interruption cannot leave a half-written save. The text file is
  * regenerated on every save as well.</p>
  *
+ * <p>This class also plays the role of an object <strong>Adapter</strong>
+ * (structural pattern): it adapts the low-level file and serialization API to
+ * the domain interface {@link GameRepository}, so the controller never depends
+ * on {@code java.nio} or {@code ObjectOutputStream}.</p>
+ *
  * @author Batalla Naval team
  */
 public final class FileGameRepository implements GameRepository {
