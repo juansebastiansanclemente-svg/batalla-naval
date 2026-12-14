@@ -1,6 +1,7 @@
 package com.battleship;
 
 import com.battleship.controller.GameController;
+import com.battleship.persistence.FileGameRepository;
 import com.battleship.view.MainView;
 import java.util.Objects;
 import javafx.application.Application;
@@ -26,7 +27,7 @@ public class App extends Application {
      */
     @Override
     public void start(Stage stage) {
-        GameController controller = new GameController();
+        GameController controller = new GameController(new FileGameRepository());
         MainView root = new MainView(controller);
         Scene scene = new Scene(root, 1280, 720);
         scene.getStylesheets().add(Objects.requireNonNull(

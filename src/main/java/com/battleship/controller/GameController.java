@@ -15,6 +15,9 @@ import com.battleship.model.ShotRecord;
 import com.battleship.model.Turn;
 import com.battleship.model.strategy.RandomShotStrategy;
 import com.battleship.model.strategy.ShotStrategy;
+import com.battleship.persistence.GameRepository;
+import com.battleship.persistence.PersistenceException;
+import com.battleship.persistence.SaveSummary;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -39,13 +42,26 @@ public final class GameController {
     private final List<GameListener> listeners = new ArrayList<>();
     private final ShotStrategy machineStrategy;
     private final Random random;
+    private final GameRepository repository;
     private GameState state;
 
     /**
-     * Creates a controller with a random machine strategy.
+     * Creates a controller with a random machine strategy and no persistence.
+     *
+     * <p>This constructor is intended for unit tests and for tools that do not
+     * need to touch the file system.</p>
      */
     public GameController() {
-        this(new RandomShotStrategy(), new Random());
+        this(new RandomShotStrategy(), new Random(), null);
+    }
+
+    /**
+     * Creates a controller that automatically saves every change.
+     *
+     * @param repository storage used by the automatic save
+     */
+    public GameController(GameRepository repository) {
+        this(new RandomShotStrategy(), new Random(), repository);
     }
 
     /**
@@ -56,8 +72,20 @@ public final class GameController {
      * @param random          source of randomness
      */
     public GameController(ShotStrategy machineStrategy, Random random) {
+        this(machineStrategy, random, null);
+    }
+
+    /**
+     * Creates a controller with custom dependencies and storage.
+     *
+     * @param machineStrategy strategy used by the machine
+     * @param random          source of randomness
+     * @param repository      storage used by the automatic save, may be {@code null}
+     */
+    public GameController(ShotStrategy machineStrategy, Random random, GameRepository repository) {
         this.machineStrategy = Objects.requireNonNull(machineStrategy, "machineStrategy");
         this.random = Objects.requireNonNull(random, "random");
+        this.repository = repository;
     }
 
     /**
@@ -126,7 +154,51 @@ public final class GameController {
     public void loadGame(GameState loadedState) {
         state = Objects.requireNonNull(loadedState, "loadedState");
         notifyMessage("Partida cargada. Continúa donde la dejaste.", MessageTone.INFO);
-        notifyStateChanged();
+        notifyListenersState();
+    }
+
+    /**
+     * Loads the last automatic save, if any.
+     *
+     * @return {@code true} when a saved match was restored
+     * @throws PersistenceException if the save exists but cannot be read
+     */
+    public boolean loadLastGame() {
+        if (repository == null) {
+            return false;
+        }
+        Optional<GameState> loaded = repository.load();
+        if (loaded.isEmpty()) {
+            return false;
+        }
+        loadGame(loaded.get());
+        return true;
+    }
+
+    /**
+     * @return {@code true} when an automatic save is available
+     */
+    public boolean hasSavedGame() {
+        return repository != null && repository.exists();
+    }
+
+    /**
+     * Reads the summary of the last automatic save.
+     *
+     * @return summary of the saved match, or an empty optional when there is no save
+     * @throws PersistenceException if the save exists but cannot be read
+     */
+    public Optional<SaveSummary> getSavedGameSummary() {
+        return repository == null ? Optional.empty() : repository.summary();
+    }
+
+    /**
+     * Deletes the current automatic save.
+     */
+    public void discardSavedGame() {
+        if (repository != null) {
+            repository.clear();
+        }
     }
 
     /**
@@ -432,8 +504,33 @@ public final class GameController {
     }
 
     private void notifyStateChanged() {
+        autoSave();
+        notifyListenersState();
+    }
+
+    private void notifyListenersState() {
         for (GameListener listener : new ArrayList<>(listeners)) {
             listener.onStateChanged(state);
+        }
+    }
+
+    /**
+     * Persists the current state after every relevant change.
+     *
+     * <p>HU-5 requires an automatic save after each human and machine move. The
+     * method is also called after fleet placement so a save always describes the
+     * complete match. A storage failure is reported to the player but never
+     * interrupts the game.</p>
+     */
+    private void autoSave() {
+        if (repository == null || state == null) {
+            return;
+        }
+        try {
+            repository.save(state);
+        } catch (PersistenceException exception) {
+            notifyMessage("No se pudo guardar la partida: " + exception.getMessage(),
+                    MessageTone.WARNING);
         }
     }
 

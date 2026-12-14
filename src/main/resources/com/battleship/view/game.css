@@ -718,3 +718,11 @@
     -fx-background-radius: 9;
     -fx-padding: 9 11 9 11;
 }
+
+.autosave-pill {
+    -fx-font-size: 10px;
+    -fx-text-fill: #5eead4;
+    -fx-background-color: rgba(45, 212, 191, 0.10);
+    -fx-background-radius: 9;
+    -fx-padding: 4 9 4 9;
+}
