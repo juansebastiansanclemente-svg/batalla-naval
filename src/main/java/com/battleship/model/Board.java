@@ -48,7 +48,7 @@ public final class Board implements Serializable {
      * @throws InvalidPlacementException if the ship leaves the board or overlaps another ship
      */
     public Ship placeShip(ShipType type, Coordinate origin, Orientation orientation) {
-        Ship ship = new Ship(type, origin, orientation);
+        Ship ship = ShipFactory.createShip(type, origin, orientation);
         for (Coordinate coordinate : ship.getCells()) {
             if (cells[coordinate.getRow()][coordinate.getColumn()] != CellState.EMPTY) {
                 throw new InvalidPlacementException(
@@ -124,6 +124,24 @@ public final class Board implements Serializable {
         }
         cells[target.getRow()][target.getColumn()] = CellState.HIT;
         return ShotOutcome.HIT;
+    }
+    /**
+     * Fires at a cell and throws a checked exception if the target is invalid
+     * or has already been shot.
+     *
+     * @param target target coordinate
+     * @return result of a valid shot ({@link ShotOutcome#MISS}, {@link ShotOutcome#HIT}, or {@link ShotOutcome#SUNK})
+     * @throws InvalidShotException if the coordinate is outside the board or was already targeted
+     */
+    public ShotOutcome fireAtStrict(Coordinate target) throws InvalidShotException {
+        ShotOutcome outcome = fireAt(target);
+        if (outcome == ShotOutcome.INVALID) {
+            throw new InvalidShotException("Coordenada de disparo inválida: " + target);
+        }
+        if (outcome == ShotOutcome.ALREADY_SHOT) {
+            throw new InvalidShotException("La casilla " + target.toNotation() + " ya fue disparada");
+        }
+        return outcome;
     }
 
     /**
