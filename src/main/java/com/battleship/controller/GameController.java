@@ -194,10 +194,19 @@ public final class GameController {
 
     /**
      * Deletes the current automatic save.
+     *
+     * <p>A storage failure is reported to the player but does not interrupt the
+     * start-up flow.</p>
      */
     public void discardSavedGame() {
-        if (repository != null) {
+        if (repository == null) {
+            return;
+        }
+        try {
             repository.clear();
+        } catch (PersistenceException exception) {
+            notifyMessage("No se pudo borrar la partida guardada: " + exception.getMessage(),
+                    MessageTone.WARNING);
         }
     }
 

@@ -1,7 +1,9 @@
 package com.battleship.view;
 
 import com.battleship.controller.GameController;
+import com.battleship.model.GameStatus;
 import com.battleship.model.ShipType;
+import com.battleship.persistence.SaveSummary;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -34,14 +36,17 @@ public final class StartView extends StackPane {
      *
      * @param controller game controller
      * @param mainView   navigation coordinator
+     * @param savedGame  summary of the saved match to continue, or {@code null}
+     * @param notice     optional message shown above the form
      */
-    public StartView(GameController controller, MainView mainView) {
+    public StartView(GameController controller, MainView mainView,
+                     SaveSummary savedGame, String notice) {
         this.controller = controller;
         this.mainView = mainView;
         getStyleClass().add("start-screen");
 
         VBox hero = buildHero();
-        VBox form = buildForm();
+        VBox form = buildForm(savedGame, notice);
         HBox content = new HBox(56, hero, form);
         content.setAlignment(Pos.CENTER);
         content.setMaxWidth(1120);
@@ -53,6 +58,9 @@ public final class StartView extends StackPane {
         fade.setToValue(1);
         fade.play();
 
+        if (savedGame != null) {
+            nicknameField.setText(savedGame.nickname());
+        }
         nicknameField.requestFocus();
     }
 
@@ -120,7 +128,7 @@ public final class StartView extends StackPane {
         return stat;
     }
 
-    private VBox buildForm() {
+    private VBox buildForm(SaveSummary savedGame, String notice) {
         Label cardEyebrow = new Label("NUEVA PARTIDA");
         cardEyebrow.getStyleClass().add("eyebrow");
 
@@ -157,13 +165,66 @@ public final class StartView extends StackPane {
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        VBox card = new VBox(14, cardEyebrow, title, description, nicknameLabel, nicknameField,
+        VBox card = new VBox(14);
+        if (notice != null && !notice.isBlank()) {
+            card.getChildren().add(noticeLabel(notice));
+        }
+        if (savedGame != null) {
+            card.getChildren().add(savedGameBox(savedGame));
+        }
+        card.getChildren().addAll(cardEyebrow, title, description, nicknameLabel, nicknameField,
                 errorLabel, startButton, spacer, help);
         card.getStyleClass().add("form-card");
         card.setPadding(new Insets(30));
         card.setPrefWidth(420);
         card.setMaxWidth(420);
         return card;
+    }
+
+    /**
+     * Builds the HU-6 panel that offers to continue the saved match.
+     *
+     * @param savedGame saved match summary
+     * @return panel with nickname, progress and continue action
+     */
+    private VBox savedGameBox(SaveSummary savedGame) {
+        Label eyebrow = new Label("PARTIDA GUARDADA");
+        eyebrow.getStyleClass().add("section-label");
+        Label title = new Label("Continuar como " + savedGame.nickname());
+        title.getStyleClass().add("save-title");
+        Label detail = new Label(describe(savedGame));
+        detail.getStyleClass().add("save-detail");
+        detail.setWrapText(true);
+
+        Button continueButton = new Button("Continuar partida");
+        continueButton.getStyleClass().addAll("button", "button-secondary", "button-wide");
+        continueButton.setMaxWidth(Double.MAX_VALUE);
+        continueButton.setOnAction(event -> mainView.continueSavedGame());
+
+        VBox box = new VBox(7, eyebrow, title, detail, continueButton);
+        box.getStyleClass().add("save-card");
+        box.setPadding(new Insets(14));
+        return box;
+    }
+
+    private static String describe(SaveSummary savedGame) {
+        String status = savedGame.status() == GameStatus.SETUP
+                ? "Flota en preparación"
+                : "Partida en curso";
+        String shots = savedGame.shots() == 1
+                ? "1 disparo"
+                : savedGame.shots() + " disparos";
+        String sunk = savedGame.totalSunkShips() == 1
+                ? "1 barco hundido"
+                : savedGame.totalSunkShips() + " barcos hundidos";
+        return status + " · " + shots + " · " + sunk;
+    }
+
+    private Label noticeLabel(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("notice-label");
+        label.setWrapText(true);
+        return label;
     }
 
     private HBox helpLine(String number, String text) {

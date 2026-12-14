@@ -184,6 +184,31 @@ class FileGameRepositoryTest {
         assertNull(controller.getState());
     }
 
+    @Test
+    void loadLastGameCanResumeThePlacementPhase() {
+        GameController controller = controller();
+        controller.createGame("Ana");
+
+        GameController restored = controller();
+
+        assertTrue(restored.hasSavedGame());
+        assertTrue(restored.loadLastGame());
+        assertEquals(GameStatus.SETUP, restored.getState().getStatus());
+        assertEquals("Ana", restored.getNickname());
+    }
+
+    @Test
+    void discardSavedGameForcesAFreshStart() {
+        GameController controller = controller();
+        controller.createGame("Ana");
+        assertTrue(controller.hasSavedGame());
+
+        controller.discardSavedGame();
+
+        assertFalse(controller.hasSavedGame());
+        assertFalse(controller.loadLastGame());
+    }
+
     private GameController controller() {
         return new GameController(new RandomShotStrategy(), new Random(11), repository);
     }

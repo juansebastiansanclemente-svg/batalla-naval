@@ -1,6 +1,11 @@
 package com.battleship.view;
 
 import com.battleship.controller.GameController;
+import com.battleship.model.GameState;
+import com.battleship.model.GameStatus;
+import com.battleship.persistence.PersistenceException;
+import com.battleship.persistence.SaveSummary;
+import java.util.Optional;
 import javafx.animation.FadeTransition;
 import javafx.scene.Node;
 import javafx.scene.layout.StackPane;
@@ -32,9 +37,56 @@ public final class MainView extends StackPane {
 
     /**
      * Shows the welcome screen.
+     *
+     * <p>HU-6: when a saved match exists and is still in progress, the screen
+     * offers to continue it. A saved match that has already finished is deleted
+     * so the player is forced to start a new game.</p>
      */
     public void showStart() {
-        setView(new StartView(controller, this));
+        Optional<SaveSummary> savedGame = Optional.empty();
+        String notice = null;
+        if (controller.hasSavedGame()) {
+            try {
+                savedGame = controller.getSavedGameSummary();
+            } catch (PersistenceException exception) {
+                controller.discardSavedGame();
+                notice = "No se pudo leer la partida guardada. Comienza una nueva.";
+            }
+            if (savedGame.isPresent() && savedGame.get().isFinished()) {
+                controller.discardSavedGame();
+                savedGame = Optional.empty();
+                notice = "La partida guardada ya había terminado. Comienza una nueva.";
+            }
+        }
+        setView(new StartView(controller, this, savedGame.orElse(null), notice));
+    }
+
+    /**
+     * Restores the last automatic save and opens the correct screen.
+     *
+     * <p>A match that was still placing the fleet returns to the placement
+     * screen; a match in progress returns to the battle screen.</p>
+     */
+    public void continueSavedGame() {
+        try {
+            if (!controller.loadLastGame()) {
+                showStart();
+                return;
+            }
+            GameState state = controller.getState();
+            if (state.getStatus() == GameStatus.SETUP) {
+                showPlacement();
+            } else if (state.getStatus().isInProgress()) {
+                showGame();
+            } else {
+                controller.discardSavedGame();
+                showStart();
+            }
+        } catch (PersistenceException exception) {
+            controller.discardSavedGame();
+            Alerts.error("No se pudo cargar la partida", exception.getMessage());
+            showStart();
+        }
     }
 
     /**
