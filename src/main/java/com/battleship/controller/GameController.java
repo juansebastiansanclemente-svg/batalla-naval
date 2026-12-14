@@ -98,6 +98,27 @@ public final class GameController {
     }
 
     /**
+     * Returns the machine board for the verification preview required by HU-3.
+     *
+     * <p>The preview is only allowed during the setup phase. Once the battle
+     * starts the method rejects every call, so the enemy fleet cannot be
+     * revealed during normal play.</p>
+     *
+     * @return machine board, intended to be read only
+     * @throws IllegalStateException if there is no game or the battle already started
+     */
+    public Board previewMachineBoard() {
+        if (state == null) {
+            throw new IllegalStateException("Todavía no hay una partida iniciada.");
+        }
+        if (state.getStatus() != GameStatus.SETUP) {
+            throw new IllegalStateException(
+                    "El tablero enemigo solo puede consultarse antes de iniciar la partida.");
+        }
+        return state.getMachineBoard();
+    }
+
+    /**
      * Loads an existing state. Used by the persistence layer.
      *
      * @param loadedState restored state

@@ -702,3 +702,19 @@
 .app-dialog .header-panel {
     -fx-background-color: transparent;
 }
+
+.app-dialog > .button-bar {
+    -fx-background-color: transparent;
+}
+
+.app-dialog > .button-bar > .container {
+    -fx-background-color: transparent;
+}
+
+.preview-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: #fdba74;
+    -fx-background-color: rgba(251, 146, 60, 0.09);
+    -fx-background-radius: 9;
+    -fx-padding: 9 11 9 11;
+}

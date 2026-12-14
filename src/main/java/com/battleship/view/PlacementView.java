@@ -1,6 +1,7 @@
 package com.battleship.view;
 
 import com.battleship.controller.GameController;
+import com.battleship.model.Board;
 import com.battleship.model.Coordinate;
 import com.battleship.model.InvalidPlacementException;
 import com.battleship.model.Orientation;
@@ -15,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -47,6 +49,7 @@ public final class PlacementView extends BorderPane {
     private final ProgressBar progressBar = new ProgressBar(0);
     private final Label progressLabel = new Label();
     private final Button startButton = new Button("Comenzar batalla");
+    private final Button previewButton = new Button("Ver tablero enemigo");
     private ShipType selectedType;
     private Orientation orientation = Orientation.HORIZONTAL;
 
@@ -92,9 +95,15 @@ public final class PlacementView extends BorderPane {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        previewButton.getStyleClass().addAll("button", "button-secondary");
+        previewButton.setTooltip(new Tooltip(
+                "Disponible solo antes de comenzar la partida (HU-3)."));
+        previewButton.setOnAction(event -> showOpponentPreview());
+
         Label step = new Label("PASO 1 DE 2");
         step.getStyleClass().addAll("pill", "pill-accent");
-        HBox header = new HBox(16, back, titles, spacer, step);
+        HBox header = new HBox(16, back, titles, spacer, previewButton, step);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("screen-header");
         header.setPadding(new Insets(0, 0, 14, 0));
@@ -259,6 +268,20 @@ public final class PlacementView extends BorderPane {
             return;
         }
         boardView.setPlacementPreview(selectedType, coordinate, orientation);
+    }
+
+    /**
+     * Opens the HU-3 verification dialog with the machine fleet.
+     */
+    private void showOpponentPreview() {
+        try {
+            Board machineBoard = controller.previewMachineBoard();
+            OpponentPreviewDialog dialog = new OpponentPreviewDialog(
+                    getScene() == null ? null : getScene().getWindow(), machineBoard);
+            dialog.showAndWait();
+        } catch (IllegalStateException exception) {
+            setStatus(exception.getMessage(), "warn");
+        }
     }
 
     private void startBattle() {
