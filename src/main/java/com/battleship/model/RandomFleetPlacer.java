@@ -1,6 +1,5 @@
 package com.battleship.model;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -29,7 +28,7 @@ public final class RandomFleetPlacer {
         if (!board.getShips().isEmpty()) {
             throw new IllegalStateException("The board already contains ships");
         }
-        List<ShipType> fleet = new ArrayList<>(ShipType.fleetComposition());
+        List<ShipType> fleet = ShipFactory.createStandardFleetTypes();
         for (ShipType type : fleet) {
             boolean placed = false;
             for (int attempt = 0; attempt < MAX_ATTEMPTS_PER_SHIP && !placed; attempt++) {
