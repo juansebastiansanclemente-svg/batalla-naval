@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="TOP_LEFT" spacing="8" prefWidth="450" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets top="2" right="4" bottom="2" left="4"/>
+    </padding>
+    <Label text="MODO VERIFICACIÓN" styleClass="pill, pill-accent"/>
+    <Label text="Flota enemiga" styleClass="form-title"/>
+    <Label text="Comprueba que la máquina colocó sus diez barcos correctamente."
+           styleClass="form-description" wrapText="true" maxWidth="430"/>
+    <VBox fx:id="boardContainer"/>
+    <Label text="Durante la partida el tablero enemigo permanece oculto."
+           styleClass="preview-note" wrapText="true" maxWidth="430"/>
+</VBox>

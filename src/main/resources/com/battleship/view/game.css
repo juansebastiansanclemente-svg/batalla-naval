@@ -754,6 +754,28 @@
     -fx-padding: 4 9 4 9;
 }
 
+/* ---------- Pequeños indicadores ---------- */
+
+.fleet-swatch-carrier {
+    -fx-fill: #6c8cff;
+}
+
+.fleet-swatch-submarine {
+    -fx-fill: #2dd4bf;
+}
+
+.fleet-swatch-destroyer {
+    -fx-fill: #f4a261;
+}
+
+.fleet-swatch-frigate {
+    -fx-fill: #c084fc;
+}
+
+.status-dot {
+    -fx-fill: #2dd4bf;
+}
+
 /* ---------- Diálogo de ayuda ---------- */
 
 .help-dialog .section-label {

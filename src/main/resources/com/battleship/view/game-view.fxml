@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<fx:root type="javafx.scene.layout.StackPane" xmlns:fx="http://javafx.com/fxml/1">
+    <children>
+        <BorderPane fx:id="contentPane">
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="18" styleClass="game-header">
+                    <padding>
+                        <Insets bottom="14"/>
+                    </padding>
+                    <VBox spacing="1">
+                        <Label text="BATALLA NAVAL" styleClass="brand"/>
+                        <Label fx:id="sessionLabel" styleClass="header-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <VBox alignment="CENTER" spacing="1" styleClass="stat-card-small">
+                        <padding>
+                            <Insets top="5" right="12" bottom="5" left="12"/>
+                        </padding>
+                        <Label fx:id="playerSunkValue" text="0" styleClass="stat-value-small"/>
+                        <Label text="Tus hundidos" styleClass="stat-caption"/>
+                    </VBox>
+                    <VBox alignment="CENTER" spacing="1" styleClass="stat-card-small">
+                        <padding>
+                            <Insets top="5" right="12" bottom="5" left="12"/>
+                        </padding>
+                        <Label fx:id="machineSunkValue" text="0" styleClass="stat-value-small"/>
+                        <Label text="Máquina" styleClass="stat-caption"/>
+                    </VBox>
+                    <Label fx:id="turnLabel" text="Tu turno" styleClass="pill, pill-turn-human"/>
+                    <Button fx:id="helpButton" text="Ayuda" styleClass="button, button-ghost"/>
+                    <Button fx:id="menuButton" text="Menú" styleClass="button, button-ghost"/>
+                </HBox>
+            </top>
+            <center>
+                <HBox alignment="TOP_CENTER" spacing="18">
+                    <HBox alignment="TOP_CENTER" spacing="18" HBox.hgrow="ALWAYS">
+                        <VBox fx:id="humanBoardContainer" HBox.hgrow="ALWAYS"/>
+                        <VBox fx:id="machineBoardContainer" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <VBox spacing="10" styleClass="side-panel" prefWidth="300" minWidth="280">
+                        <padding>
+                            <Insets top="16" right="16" bottom="16" left="16"/>
+                        </padding>
+                        <VBox spacing="5" styleClass="turn-card">
+                            <padding>
+                                <Insets top="14" right="14" bottom="14" left="14"/>
+                            </padding>
+                            <Label text="TURNO ACTUAL" styleClass="section-label"/>
+                            <Label fx:id="turnTitle" text="Tu turno" styleClass="turn-title"/>
+                            <Label fx:id="turnHint" text="Dispara al tablero enemigo."
+                                   styleClass="muted-label"/>
+                        </VBox>
+                        <Label text="FLOTA ENEMIGA" styleClass="section-label"/>
+                        <ProgressBar fx:id="enemyProgress" progress="0" maxWidth="Infinity"
+                                     styleClass="enemy-progress"/>
+                        <Label fx:id="enemyProgressLabel" text="0 / 10 hundidos"
+                               styleClass="muted-label"/>
+                        <Label text="TU FLOTA" styleClass="section-label"/>
+                        <ProgressBar fx:id="humanProgress" progress="1" maxWidth="Infinity"
+                                     styleClass="human-progress"/>
+                        <Label fx:id="humanProgressLabel" text="10 / 10 a flote"
+                               styleClass="muted-label"/>
+                        <Label text="REGISTRO DE BATALLA" styleClass="section-label"/>
+                        <ListView fx:id="logList" styleClass="battle-log" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </HBox>
+            </center>
+            <bottom>
+                <HBox alignment="CENTER_LEFT" spacing="16" styleClass="status-bar">
+                    <padding>
+                        <Insets top="11" right="16" bottom="11" left="16"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <Circle radius="4" styleClass="status-dot"/>
+                        <Label fx:id="messageLabel" text="Selecciona una casilla del tablero enemigo."
+                               styleClass="message-text" wrapText="true"/>
+                    </HBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="● Autoguardado" styleClass="autosave-pill"/>
+                    <Label text="Acierta para conservar el turno · Agua cede el turno"
+                           styleClass="footer-hint"/>
+                </HBox>
+            </bottom>
+        </BorderPane>
+    </children>
+</fx:root>

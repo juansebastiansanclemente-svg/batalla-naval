@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import javafx.geometry.Bounds;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -187,6 +188,30 @@ public final class BoardView extends StackPane {
      */
     public void clearPlacementPreview() {
         setPlacementPreview(null, null, Orientation.HORIZONTAL);
+    }
+
+    /**
+     * Finds the board cell located under a point in scene coordinates.
+     *
+     * <p>Drag and drop handlers use this method to translate the mouse position
+     * into a board coordinate while a ship is dragged over the board.</p>
+     *
+     * @param sceneX horizontal coordinate in the scene
+     * @param sceneY vertical coordinate in the scene
+     * @return coordinate under the point, or {@code null} when the point is not
+     *         over a board cell
+     */
+    public Coordinate getCoordinateAt(double sceneX, double sceneY) {
+        for (int row = 0; row < Board.SIZE; row++) {
+            for (int column = 0; column < Board.SIZE; column++) {
+                CellView cell = cellViews[row][column];
+                Bounds bounds = cell.localToScene(cell.getBoundsInLocal());
+                if (bounds.contains(sceneX, sceneY)) {
+                    return new Coordinate(row, column);
+                }
+            }
+        }
+        return null;
     }
 
     /**
