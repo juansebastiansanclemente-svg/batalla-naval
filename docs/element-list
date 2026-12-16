@@ -1,0 +1,6 @@
+com.battleship
+com.battleship.controller
+com.battleship.model
+com.battleship.model.strategy
+com.battleship.persistence
+com.battleship.view
