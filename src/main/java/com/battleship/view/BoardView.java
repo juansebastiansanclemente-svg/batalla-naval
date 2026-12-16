@@ -28,6 +28,10 @@ import javafx.scene.shape.StrokeLineCap;
  * used for the human territory, the enemy territory and the verification
  * preview of the machine fleet.</p>
  *
+ * <p>When ships are hidden, a hit only draws the explosion marker: revealing
+ * the hull would disclose the ship orientation before it is sunk. The complete
+ * hull is drawn again once the ship reaches the {@link CellState#SUNK} state.</p>
+ *
  * @author Batalla Naval team
  */
 public final class BoardView extends StackPane {
@@ -275,7 +279,7 @@ public final class BoardView extends StackPane {
             getStyleClass().setAll("cell");
             getChildren().clear();
 
-            boolean showShip = ship != null && (reveal || state == CellState.HIT || state == CellState.SUNK);
+            boolean showShip = ship != null && (reveal || state == CellState.SUNK);
             String stateClass;
             if (state == CellState.MISS) {
                 stateClass = "cell-miss";
@@ -293,6 +297,8 @@ public final class BoardView extends StackPane {
 
             if (showShip) {
                 getChildren().add(ShipFigure.create(ship, coordinate, state, cellSize));
+            } else if (state == CellState.HIT) {
+                getChildren().add(ShipFigure.createHitMarker(cellSize));
             }
             if (previewOk) {
                 getStyleClass().add("cell-preview-ok");

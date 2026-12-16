@@ -138,6 +138,23 @@ public final class ShipFigure {
         group.getChildren().add(sail);
     }
 
+    /**
+     * Creates a standalone explosion marker for a hit cell.
+     *
+     * <p>The enemy board uses this marker while the damaged ship is still
+     * afloat: drawing the hull would reveal its orientation. The complete ship
+     * is only rendered when it is sunk.</p>
+     *
+     * @param cellSize size of the board cell in pixels
+     * @return a node ready to be added to the cell
+     */
+    public static Node createHitMarker(double cellSize) {
+        Group group = new Group();
+        addExplosion(group, cellSize);
+        group.setMouseTransparent(true);
+        return group;
+    }
+
     private static void addExplosion(Group group, double cellSize) {
         double center = cellSize / 2;
         Polygon burst = new Polygon();
