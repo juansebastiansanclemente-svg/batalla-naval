@@ -1,0 +1,755 @@
+/* ============================================================
+   Batalla Naval — tema visual
+   Paleta: océano profundo, turquesa y coral.
+   ============================================================ */
+
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: #e2e8f0;
+    -fx-background-color: #061a2b;
+}
+
+.label {
+    -fx-text-fill: #e2e8f0;
+}
+
+.app-root,
+.screen {
+    -fx-background-color:
+        radial-gradient(center 15% 10%, radius 65%, rgba(45, 212, 191, 0.16), transparent),
+        radial-gradient(center 88% 88%, radius 70%, rgba(108, 140, 255, 0.14), transparent),
+        linear-gradient(to bottom right, #061a2b 0%, #08263a 52%, #061a2b 100%);
+}
+
+.start-screen {
+    -fx-background-color:
+        radial-gradient(center 12% 16%, radius 55%, rgba(45, 212, 191, 0.18), transparent),
+        radial-gradient(center 92% 85%, radius 62%, rgba(108, 140, 255, 0.16), transparent),
+        linear-gradient(to bottom right, #051725 0%, #082c42 48%, #061a2b 100%);
+}
+
+/* ---------- Tipografía ---------- */
+
+.eyebrow {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2dd4bf;
+}
+
+.hero-title {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 68px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+    -fx-line-spacing: -8px;
+}
+
+.hero-subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: #a9c4d6;
+    -fx-line-spacing: 3px;
+}
+
+.screen-title {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.header-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #8fb0c6;
+}
+
+.form-title {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.form-description {
+    -fx-font-size: 13px;
+    -fx-text-fill: #9db8ca;
+    -fx-line-spacing: 2px;
+}
+
+.section-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6f9ab2;
+}
+
+.field-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6f9ab2;
+}
+
+.brand {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.muted-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8fb0c6;
+}
+
+/* ---------- Tarjetas y estadísticas ---------- */
+
+.form-card {
+    -fx-background-color: linear-gradient(to bottom right, rgba(13, 48, 70, 0.96), rgba(8, 36, 54, 0.96));
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(255, 255, 255, 0.08);
+    -fx-border-radius: 22;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 36, 0.18, 0, 14);
+}
+
+.hero-stats {
+    -fx-padding: 2 0 6 0;
+}
+
+.stat-card {
+    -fx-background-color: rgba(255, 255, 255, 0.055);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(255, 255, 255, 0.07);
+    -fx-border-radius: 12;
+}
+
+.stat-value {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.stat-caption {
+    -fx-font-size: 10px;
+    -fx-text-fill: #7fa3ba;
+}
+
+.stat-card-small {
+    -fx-background-color: rgba(255, 255, 255, 0.045);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.06);
+    -fx-border-radius: 10;
+}
+
+.stat-value-small {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.fleet-summary {
+    -fx-padding: 2 0 0 0;
+}
+
+.fleet-summary-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #a9c4d6;
+}
+
+/* ---------- Formulario ---------- */
+
+.nickname-field {
+    -fx-background-color: #f1f7fa;
+    -fx-background-radius: 11;
+    -fx-border-color: transparent;
+    -fx-border-radius: 11;
+    -fx-padding: 12 14 12 14;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0b2b40;
+    -fx-prompt-text-fill: #7b94a5;
+}
+
+.nickname-field:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #2dd4bf;
+    -fx-border-width: 2;
+    -fx-padding: 10 12 10 12;
+}
+
+.error-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #fda4af;
+}
+
+.save-card {
+    -fx-background-color: rgba(45, 212, 191, 0.08);
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(45, 212, 191, 0.25);
+    -fx-border-radius: 14;
+}
+
+.save-title {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.save-detail {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9ec5d6;
+}
+
+.notice-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #fdba74;
+    -fx-background-color: rgba(251, 146, 60, 0.10);
+    -fx-background-radius: 10;
+    -fx-padding: 9 11 9 11;
+}
+
+.help-box {
+    -fx-background-color: rgba(45, 212, 191, 0.07);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(45, 212, 191, 0.16);
+    -fx-border-radius: 12;
+    -fx-padding: 12;
+}
+
+.help-index {
+    -fx-background-color: rgba(45, 212, 191, 0.2);
+    -fx-background-radius: 20;
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-alignment: center;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5eead4;
+}
+
+.help-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: #9db8ca;
+}
+
+/* ---------- Botones ---------- */
+
+.button {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 9 16 9 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+}
+
+.button-primary {
+    -fx-background-color: linear-gradient(to bottom right, #34d9c3, #14b8a6);
+    -fx-text-fill: #03201d;
+    -fx-effect: dropshadow(gaussian, rgba(45, 212, 191, 0.32), 16, 0.12, 0, 5);
+}
+
+.button-primary:hover {
+    -fx-background-color: linear-gradient(to bottom right, #5eead4, #2dd4bf);
+}
+
+.button-primary:disabled {
+    -fx-background-color: rgba(45, 212, 191, 0.18);
+    -fx-text-fill: rgba(3, 32, 29, 0.6);
+    -fx-effect: null;
+    -fx-opacity: 0.85;
+}
+
+.button-secondary {
+    -fx-background-color: rgba(108, 140, 255, 0.16);
+    -fx-text-fill: #c7d2fe;
+    -fx-border-color: rgba(108, 140, 255, 0.35);
+    -fx-border-width: 1;
+}
+
+.button-secondary:hover {
+    -fx-background-color: rgba(108, 140, 255, 0.28);
+}
+
+.button-ghost {
+    -fx-background-color: rgba(255, 255, 255, 0.055);
+    -fx-text-fill: #cbe3ef;
+    -fx-border-color: rgba(255, 255, 255, 0.09);
+    -fx-border-width: 1;
+}
+
+.button-ghost:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.11);
+}
+
+.button-wide {
+    -fx-padding: 13 18 13 18;
+    -fx-font-size: 13px;
+}
+
+/* ---------- Pills / estados ---------- */
+
+.pill {
+    -fx-background-radius: 20;
+    -fx-padding: 6 12 6 12;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.pill-accent {
+    -fx-background-color: rgba(45, 212, 191, 0.16);
+    -fx-text-fill: #5eead4;
+    -fx-border-color: rgba(45, 212, 191, 0.32);
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+}
+
+.pill-soft {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+    -fx-text-fill: #9db8ca;
+}
+
+.pill-turn-human {
+    -fx-background-color: rgba(45, 212, 191, 0.17);
+    -fx-text-fill: #5eead4;
+    -fx-border-color: rgba(45, 212, 191, 0.35);
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+}
+
+.pill-turn-machine {
+    -fx-background-color: rgba(251, 146, 60, 0.17);
+    -fx-text-fill: #fdba74;
+    -fx-border-color: rgba(251, 146, 60, 0.38);
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+}
+
+.pill-turn-over {
+    -fx-background-color: rgba(108, 140, 255, 0.17);
+    -fx-text-fill: #c7d2fe;
+    -fx-border-color: rgba(108, 140, 255, 0.4);
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+}
+
+/* ---------- Encabezados de pantalla ---------- */
+
+.screen-header,
+.game-header {
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.07) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* ---------- Tableros ---------- */
+
+.board-panel {
+    -fx-background-color: linear-gradient(to bottom, rgba(11, 43, 64, 0.9), rgba(7, 31, 47, 0.92));
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(255, 255, 255, 0.07);
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.28), 24, 0.12, 0, 8);
+}
+
+.panel-title {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f1f7fa;
+}
+
+.panel-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: #7fa3ba;
+}
+
+.board-view {
+    -fx-background-color: rgba(2, 15, 25, 0.38);
+    -fx-background-radius: 13;
+    -fx-border-color: rgba(255, 255, 255, 0.05);
+    -fx-border-radius: 13;
+    -fx-padding: 2;
+}
+
+.board-grid {
+    -fx-background-color: transparent;
+}
+
+.board-label {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5f8aa3;
+}
+
+.cell {
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+    -fx-border-color: rgba(255, 255, 255, 0.035);
+}
+
+.cell-empty {
+    -fx-background-color: linear-gradient(to bottom right, #0c435b, #0a394f);
+}
+
+.cell-ship {
+    -fx-background-color: linear-gradient(to bottom right, rgba(45, 212, 191, 0.14), rgba(13, 79, 108, 0.35));
+}
+
+.cell-miss {
+    -fx-background-color: linear-gradient(to bottom right, #082f42, #062736);
+}
+
+.cell-hit {
+    -fx-background-color: linear-gradient(to bottom right, rgba(251, 146, 60, 0.38), rgba(124, 45, 18, 0.55));
+    -fx-border-color: rgba(251, 146, 60, 0.55);
+}
+
+.cell-sunk {
+    -fx-background-color: linear-gradient(to bottom right, rgba(239, 68, 68, 0.34), rgba(70, 15, 15, 0.62));
+    -fx-border-color: rgba(239, 68, 68, 0.5);
+}
+
+.cell-preview-ok {
+    -fx-background-color: rgba(45, 212, 191, 0.46);
+    -fx-border-color: #5eead4;
+    -fx-border-width: 2;
+}
+
+.cell-preview-bad {
+    -fx-background-color: rgba(244, 63, 94, 0.48);
+    -fx-border-color: #fb7185;
+    -fx-border-width: 2;
+}
+
+.cell-clickable:hover {
+    -fx-background-color: linear-gradient(to bottom right, #14708f, #0d4f6c);
+    -fx-border-color: rgba(94, 234, 212, 0.65);
+    -fx-effect: dropshadow(gaussian, rgba(45, 212, 191, 0.45), 10, 0.15, 0, 0);
+    -fx-cursor: hand;
+}
+
+.board-legend {
+    -fx-padding: 4 0 0 0;
+}
+
+.legend-text {
+    -fx-font-size: 10px;
+    -fx-text-fill: #8fb0c6;
+}
+
+.legend-marker {
+    -fx-background-color: rgba(255, 255, 255, 0.04);
+    -fx-background-radius: 4;
+}
+
+/* ---------- Barra lateral ---------- */
+
+.side-panel {
+    -fx-background-color: linear-gradient(to bottom, rgba(10, 42, 62, 0.92), rgba(7, 30, 45, 0.94));
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(255, 255, 255, 0.07);
+    -fx-border-radius: 18;
+}
+
+.turn-card {
+    -fx-background-color: radial-gradient(center 15% 20%, radius 120%, rgba(45, 212, 191, 0.16), rgba(2, 15, 25, 0.1));
+    -fx-background-radius: 13;
+    -fx-border-color: rgba(45, 212, 191, 0.2);
+    -fx-border-radius: 13;
+}
+
+.turn-title {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.progress-bar {
+    -fx-pref-height: 8;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.progress-bar .track {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+}
+
+.progress-bar .bar {
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+}
+
+.fleet-progress .bar {
+    -fx-background-color: linear-gradient(to right, #2dd4bf, #6c8cff);
+}
+
+.enemy-progress .bar {
+    -fx-background-color: linear-gradient(to right, #fb923c, #ef4444);
+}
+
+.human-progress .bar {
+    -fx-background-color: linear-gradient(to right, #2dd4bf, #5eead4);
+}
+
+/* ---------- Selector de flota ---------- */
+
+.fleet-card {
+    -fx-background-color: rgba(255, 255, 255, 0.045);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(255, 255, 255, 0.06);
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+}
+
+.fleet-card:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-border-color: rgba(45, 212, 191, 0.28);
+}
+
+.fleet-card-selected {
+    -fx-background-color: rgba(45, 212, 191, 0.12);
+    -fx-border-color: #2dd4bf;
+    -fx-border-width: 1.5;
+}
+
+.fleet-card-complete {
+    -fx-opacity: 0.68;
+}
+
+.fleet-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e2e8f0;
+}
+
+.fleet-size {
+    -fx-font-size: 10px;
+    -fx-text-fill: #7fa3ba;
+}
+
+.fleet-count {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5eead4;
+}
+
+.fleet-icon {
+    -fx-alignment: center;
+}
+
+.toggle-chip {
+    -fx-background-color: rgba(255, 255, 255, 0.045);
+    -fx-text-fill: #9db8ca;
+    -fx-border-color: rgba(255, 255, 255, 0.08);
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 8 10 8 10;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+
+.toggle-chip:selected {
+    -fx-background-color: rgba(45, 212, 191, 0.18);
+    -fx-text-fill: #5eead4;
+    -fx-border-color: rgba(45, 212, 191, 0.45);
+}
+
+/* ---------- Mensajes ---------- */
+
+.status-line {
+    -fx-font-size: 11px;
+    -fx-padding: 9 11 9 11;
+    -fx-background-radius: 9;
+    -fx-background-color: rgba(255, 255, 255, 0.04);
+}
+
+.status-info {
+    -fx-text-fill: #9db8ca;
+}
+
+.status-ok {
+    -fx-text-fill: #5eead4;
+    -fx-background-color: rgba(45, 212, 191, 0.09);
+}
+
+.status-warn {
+    -fx-text-fill: #fdba74;
+    -fx-background-color: rgba(251, 146, 60, 0.09);
+}
+
+.status-error {
+    -fx-text-fill: #fda4af;
+    -fx-background-color: rgba(244, 63, 94, 0.1);
+}
+
+.status-bar {
+    -fx-background-color: rgba(3, 18, 29, 0.55);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(255, 255, 255, 0.065);
+    -fx-border-radius: 12;
+}
+
+.message-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #cbe3ef;
+}
+
+.message-info {
+    -fx-text-fill: #cbe3ef;
+}
+
+.message-success {
+    -fx-text-fill: #5eead4;
+}
+
+.message-warning {
+    -fx-text-fill: #fdba74;
+}
+
+.message-danger {
+    -fx-text-fill: #fda4af;
+}
+
+.footer-hint {
+    -fx-font-size: 10px;
+    -fx-text-fill: #5f8aa3;
+}
+
+/* ---------- Bitácora ---------- */
+
+.battle-log {
+    -fx-background-color: rgba(2, 15, 25, 0.38);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.05);
+    -fx-border-radius: 10;
+    -fx-padding: 4;
+}
+
+.battle-log .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 3 6 3 6;
+}
+
+.battle-log .list-cell:filled:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.04);
+}
+
+.battle-log .placeholder .label {
+    -fx-text-fill: #5f8aa3;
+    -fx-font-size: 11px;
+}
+
+.log-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e2e8f0;
+}
+
+.log-detail {
+    -fx-font-size: 10px;
+    -fx-text-fill: #7fa3ba;
+}
+
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+    -fx-background-radius: 6;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Fin de partida ---------- */
+
+.game-over-overlay {
+    -fx-background-color: rgba(2, 12, 20, 0.78);
+}
+
+.game-over-card {
+    -fx-background-color: linear-gradient(to bottom right, rgba(14, 52, 74, 0.98), rgba(6, 28, 43, 0.98));
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-border-radius: 22;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 44, 0.2, 0, 16);
+}
+
+.game-over-title-win {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 46px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5eead4;
+}
+
+.game-over-title-lose {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 46px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #fb7185;
+}
+
+.game-over-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #a9c4d6;
+    -fx-text-alignment: center;
+}
+
+.game-over-stat {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-background-radius: 12;
+}
+
+.game-over-stat-value {
+    -fx-font-family: "Bahnschrift SemiBold";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+/* ---------- Diálogos ---------- */
+
+.app-dialog {
+    -fx-background-color: #0b2b40;
+}
+
+.app-dialog .label {
+    -fx-text-fill: #e2e8f0;
+}
+
+.app-dialog .header-panel {
+    -fx-background-color: transparent;
+}
+
+.app-dialog > .button-bar {
+    -fx-background-color: transparent;
+}
+
+.app-dialog > .button-bar > .container {
+    -fx-background-color: transparent;
+}
+
+.preview-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: #fdba74;
+    -fx-background-color: rgba(251, 146, 60, 0.09);
+    -fx-background-radius: 9;
+    -fx-padding: 9 11 9 11;
+}
+
+.autosave-pill {
+    -fx-font-size: 10px;
+    -fx-text-fill: #5eead4;
+    -fx-background-color: rgba(45, 212, 191, 0.10);
+    -fx-background-radius: 9;
+    -fx-padding: 4 9 4 9;
+}
