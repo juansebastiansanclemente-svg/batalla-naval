@@ -16,11 +16,15 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -29,6 +33,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
 /**
@@ -38,9 +43,15 @@ import javafx.util.Duration;
  * The view only asks the controller to perform one shot at a time, so every
  * machine shot follows exactly the same rules as a human shot.</p>
  *
+ * <p>The header offers an <strong>Ayuda</strong> button and the {@code F1} key
+ * opens the same rules dialog through a scene accelerator, so the help is
+ * available regardless of which control currently owns the focus.</p>
+ *
  * @author Batalla Naval team
  */
 public final class GameView extends StackPane {
+
+    private static final KeyCodeCombination HELP_SHORTCUT = new KeyCodeCombination(KeyCode.F1);
 
     private final GameController controller;
     private final MainView mainView;
@@ -65,6 +76,8 @@ public final class GameView extends StackPane {
     private final GameListener listener;
     private boolean gameOverShown;
     private boolean disposed;
+    private boolean helpOpen;
+    private Scene shortcutScene;
     private PauseTransition machineDelay;
 
     /**
@@ -105,6 +118,8 @@ public final class GameView extends StackPane {
         };
         controller.addListener(listener);
         updateView(controller.getState());
+        sceneProperty().addListener((observable, oldScene, newScene) ->
+                installHelpShortcut(newScene));
 
         FadeTransition fade = new FadeTransition(Duration.millis(350), contentPane);
         fade.setFromValue(0);
@@ -124,6 +139,11 @@ public final class GameView extends StackPane {
 
         turnLabel.getStyleClass().addAll("pill", "pill-turn-human");
 
+        Button help = new Button("Ayuda");
+        help.getStyleClass().addAll("button", "button-ghost");
+        help.setTooltip(new Tooltip("Consultar las reglas de la batalla (F1)"));
+        help.setOnAction(event -> showHelp());
+
         Button menu = new Button("Menú");
         menu.getStyleClass().addAll("button", "button-ghost");
         menu.setOnAction(event -> leaveGame());
@@ -131,7 +151,7 @@ public final class GameView extends StackPane {
         HBox header = new HBox(18, brandBox, spacer,
                 stat("Tus hundidos", playerSunkValue),
                 stat("Máquina", machineSunkValue),
-                turnLabel, menu);
+                turnLabel, help, menu);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("game-header");
         header.setPadding(new Insets(0, 0, 14, 0));
@@ -406,12 +426,36 @@ public final class GameView extends StackPane {
         }
     }
 
+    private void installHelpShortcut(Scene scene) {
+        if (shortcutScene != null) {
+            shortcutScene.getAccelerators().remove(HELP_SHORTCUT);
+        }
+        shortcutScene = scene;
+        if (scene != null) {
+            scene.getAccelerators().put(HELP_SHORTCUT, this::showHelp);
+        }
+    }
+
+    private void showHelp() {
+        if (disposed || helpOpen) {
+            return;
+        }
+        helpOpen = true;
+        try {
+            Window owner = getScene() == null ? null : getScene().getWindow();
+            new HelpDialog(owner).showAndWait();
+        } finally {
+            helpOpen = false;
+        }
+    }
+
     /**
-     * Releases listeners and timers when the view is removed.
+     * Releases listeners, timers and the help shortcut when the view is removed.
      */
     public void dispose() {
         disposed = true;
         stopMachineDelay();
+        installHelpShortcut(null);
         controller.removeListener(listener);
     }
 
