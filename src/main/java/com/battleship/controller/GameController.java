@@ -13,7 +13,7 @@ import com.battleship.model.ShipType;
 import com.battleship.model.ShotOutcome;
 import com.battleship.model.ShotRecord;
 import com.battleship.model.Turn;
-import com.battleship.model.strategy.RandomShotStrategy;
+import com.battleship.model.strategy.HuntTargetShotStrategy;
 import com.battleship.model.strategy.ShotStrategy;
 import com.battleship.persistence.GameRepository;
 import com.battleship.persistence.PersistenceException;
@@ -46,13 +46,13 @@ public final class GameController {
     private GameState state;
 
     /**
-     * Creates a controller with a random machine strategy and no persistence.
+     * Creates a controller with a hunt-and-target machine strategy and no persistence.
      *
      * <p>This constructor is intended for unit tests and for tools that do not
      * need to touch the file system.</p>
      */
     public GameController() {
-        this(new RandomShotStrategy(), new Random(), null);
+        this(new HuntTargetShotStrategy(), new Random(), null);
     }
 
     /**
@@ -61,7 +61,7 @@ public final class GameController {
      * @param repository storage used by the automatic save
      */
     public GameController(GameRepository repository) {
-        this(new RandomShotStrategy(), new Random(), repository);
+        this(new HuntTargetShotStrategy(), new Random(), repository);
     }
 
     /**
