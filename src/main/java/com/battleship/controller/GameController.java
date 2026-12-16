@@ -1,18 +1,6 @@
 package com.battleship.controller;
 
-import com.battleship.model.Board;
-import com.battleship.model.Coordinate;
-import com.battleship.model.GameState;
-import com.battleship.model.GameStatus;
-import com.battleship.model.InvalidPlacementException;
-import com.battleship.model.Orientation;
-import com.battleship.model.Player;
-import com.battleship.model.RandomFleetPlacer;
-import com.battleship.model.Ship;
-import com.battleship.model.ShipType;
-import com.battleship.model.ShotOutcome;
-import com.battleship.model.ShotRecord;
-import com.battleship.model.Turn;
+import com.battleship.model.*;
 import com.battleship.model.strategy.HuntTargetShotStrategy;
 import com.battleship.model.strategy.ShotStrategy;
 import com.battleship.persistence.GameRepository;
@@ -420,14 +408,13 @@ public final class GameController {
             notifyMessage("Espera tu turno para disparar.", MessageTone.WARNING);
             return ShotOutcome.INVALID;
         }
-        ShotOutcome outcome = state.getMachineBoard().fireAt(target);
-        if (outcome == ShotOutcome.ALREADY_SHOT) {
-            notifyMessage("La casilla " + target.toNotation() + " ya fue disparada.", MessageTone.WARNING);
-            return outcome;
-        }
-        if (outcome == ShotOutcome.INVALID) {
-            notifyMessage("Disparo fuera del tablero.", MessageTone.WARNING);
-            return outcome;
+        ShotOutcome outcome;
+        try {
+            outcome = state.getMachineBoard().fireAtStrict(target);
+        } catch (InvalidShotException exception) {
+            notifyMessage(exception.getMessage() + ".", MessageTone.WARNING);
+            return ShotOutcome.INVALID;
+
         }
 
         state.addShot(new ShotRecord(Turn.HUMAN, target, outcome));
