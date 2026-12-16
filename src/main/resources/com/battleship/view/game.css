@@ -753,3 +753,18 @@
     -fx-background-radius: 9;
     -fx-padding: 4 9 4 9;
 }
+
+/* ---------- Diálogo de ayuda ---------- */
+
+.help-dialog .section-label {
+    -fx-text-fill: #6f9ab2;
+}
+
+.help-dialog .form-description {
+    -fx-text-fill: #9db8ca;
+}
+
+.help-dialog .help-rule {
+    -fx-font-size: 12px;
+    -fx-text-fill: #a9c4d6;
+}
