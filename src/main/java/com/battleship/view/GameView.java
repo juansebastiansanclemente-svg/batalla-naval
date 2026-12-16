@@ -9,11 +9,14 @@ import com.battleship.model.GameStatus;
 import com.battleship.model.ShotOutcome;
 import com.battleship.model.ShotRecord;
 import com.battleship.model.Turn;
+import java.io.IOException;
 import java.util.ArrayList;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -27,8 +30,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -47,6 +48,10 @@ import javafx.util.Duration;
  * opens the same rules dialog through a scene accelerator, so the help is
  * available regardless of which control currently owns the focus.</p>
  *
+ * <p>The static layout is declared in {@code game-view.fxml} for editing with
+ * Scene Builder; the boards and the board panels are reusable JavaFX
+ * components inserted into the FXML containers.</p>
+ *
  * @author Batalla Naval team
  */
 public final class GameView extends StackPane {
@@ -55,24 +60,48 @@ public final class GameView extends StackPane {
 
     private final GameController controller;
     private final MainView mainView;
-    private final BorderPane contentPane = new BorderPane();
     private final BoardView humanBoardView = new BoardView(true, false);
     private final BoardView machineBoardView = new BoardView(false, true);
     private final BoardPanel humanPanel = new BoardPanel(
             "Tu territorio", "Tus barcos y los disparos que recibe tu flota.", humanBoardView, true);
     private final BoardPanel machinePanel = new BoardPanel(
             "Territorio enemigo", "Haz clic en una casilla para disparar.", machineBoardView, false);
-    private final Label turnLabel = new Label("Tu turno");
-    private final Label turnTitle = new Label("Tu turno");
-    private final Label turnHint = new Label("Dispara al tablero enemigo.");
-    private final Label playerSunkValue = new Label("0");
-    private final Label machineSunkValue = new Label("0");
-    private final Label enemyProgressLabel = new Label("0 / 10 hundidos");
-    private final Label humanProgressLabel = new Label("10 / 10 a flote");
-    private final ProgressBar enemyProgress = new ProgressBar(0);
-    private final ProgressBar humanProgress = new ProgressBar(1);
-    private final ListView<ShotRecord> logList = new ListView<>();
-    private final Label messageLabel = new Label("Selecciona una casilla del tablero enemigo.");
+
+    @FXML
+    private BorderPane contentPane;
+    @FXML
+    private Label sessionLabel;
+    @FXML
+    private Label turnLabel;
+    @FXML
+    private Label turnTitle;
+    @FXML
+    private Label turnHint;
+    @FXML
+    private Label playerSunkValue;
+    @FXML
+    private Label machineSunkValue;
+    @FXML
+    private Label enemyProgressLabel;
+    @FXML
+    private Label humanProgressLabel;
+    @FXML
+    private ProgressBar enemyProgress;
+    @FXML
+    private ProgressBar humanProgress;
+    @FXML
+    private ListView<ShotRecord> logList;
+    @FXML
+    private Label messageLabel;
+    @FXML
+    private Button helpButton;
+    @FXML
+    private Button menuButton;
+    @FXML
+    private VBox humanBoardContainer;
+    @FXML
+    private VBox machineBoardContainer;
+
     private final GameListener listener;
     private boolean gameOverShown;
     private boolean disposed;
@@ -90,14 +119,23 @@ public final class GameView extends StackPane {
         this.controller = controller;
         this.mainView = mainView;
         getStyleClass().add("screen");
-        contentPane.setTop(buildHeader());
-        contentPane.setCenter(buildContent());
-        contentPane.setBottom(buildFooter());
+        loadFxml();
+
         contentPane.setMinSize(0, 0);
         contentPane.setPadding(new Insets(14, 22, 8, 22));
         contentPane.prefWidthProperty().bind(widthProperty());
         contentPane.prefHeightProperty().bind(heightProperty());
-        getChildren().add(contentPane);
+
+        humanPanel.setMaxWidth(Double.MAX_VALUE);
+        machinePanel.setMaxWidth(Double.MAX_VALUE);
+        humanBoardContainer.getChildren().add(humanPanel);
+        machineBoardContainer.getChildren().add(machinePanel);
+        sessionLabel.setText("Sesión de " + controller.getNickname());
+        helpButton.setTooltip(new Tooltip("Consultar las reglas de la batalla (F1)"));
+        helpButton.setOnAction(event -> showHelp());
+        menuButton.setOnAction(event -> leaveGame());
+        logList.setCellFactory(list -> new BattleLogCell());
+        logList.setPlaceholder(new Label("Todavía no hay disparos."));
 
         machineBoardView.setOnCellClicked(this::fireAtEnemy);
         listener = new GameListener() {
@@ -127,119 +165,15 @@ public final class GameView extends StackPane {
         fade.play();
     }
 
-    private HBox buildHeader() {
-        Label brand = new Label("BATALLA NAVAL");
-        brand.getStyleClass().add("brand");
-        Label session = new Label("Sesión de " + controller.getNickname());
-        session.getStyleClass().add("header-subtitle");
-        VBox brandBox = new VBox(1, brand, session);
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        turnLabel.getStyleClass().addAll("pill", "pill-turn-human");
-
-        Button help = new Button("Ayuda");
-        help.getStyleClass().addAll("button", "button-ghost");
-        help.setTooltip(new Tooltip("Consultar las reglas de la batalla (F1)"));
-        help.setOnAction(event -> showHelp());
-
-        Button menu = new Button("Menú");
-        menu.getStyleClass().addAll("button", "button-ghost");
-        menu.setOnAction(event -> leaveGame());
-
-        HBox header = new HBox(18, brandBox, spacer,
-                stat("Tus hundidos", playerSunkValue),
-                stat("Máquina", machineSunkValue),
-                turnLabel, help, menu);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.getStyleClass().add("game-header");
-        header.setPadding(new Insets(0, 0, 14, 0));
-        return header;
-    }
-
-    private VBox stat(String caption, Label value) {
-        value.getStyleClass().add("stat-value-small");
-        Label captionLabel = new Label(caption);
-        captionLabel.getStyleClass().add("stat-caption");
-        VBox stat = new VBox(1, value, captionLabel);
-        stat.getStyleClass().add("stat-card-small");
-        stat.setAlignment(Pos.CENTER);
-        stat.setPadding(new Insets(5, 12, 5, 12));
-        return stat;
-    }
-
-    private HBox buildContent() {
-        HBox boards = new HBox(18, humanPanel, machinePanel);
-        boards.setAlignment(Pos.TOP_CENTER);
-        HBox.setHgrow(humanPanel, Priority.ALWAYS);
-        HBox.setHgrow(machinePanel, Priority.ALWAYS);
-
-        HBox content = new HBox(18, boards, buildSidebar());
-        content.setAlignment(Pos.TOP_CENTER);
-        return content;
-    }
-
-    private VBox buildSidebar() {
-        Label turnEyebrow = new Label("TURNO ACTUAL");
-        turnEyebrow.getStyleClass().add("section-label");
-        turnTitle.getStyleClass().add("turn-title");
-        turnHint.getStyleClass().add("muted-label");
-        VBox turnCard = new VBox(5, turnEyebrow, turnTitle, turnHint);
-        turnCard.getStyleClass().add("turn-card");
-        turnCard.setPadding(new Insets(14));
-
-        Label enemyLabel = new Label("FLOTA ENEMIGA");
-        enemyLabel.getStyleClass().add("section-label");
-        enemyProgress.setMaxWidth(Double.MAX_VALUE);
-        enemyProgress.getStyleClass().add("enemy-progress");
-        enemyProgressLabel.getStyleClass().add("muted-label");
-
-        Label humanLabel = new Label("TU FLOTA");
-        humanLabel.getStyleClass().add("section-label");
-        humanProgress.setMaxWidth(Double.MAX_VALUE);
-        humanProgress.getStyleClass().add("human-progress");
-        humanProgressLabel.getStyleClass().add("muted-label");
-
-        Label logTitle = new Label("REGISTRO DE BATALLA");
-        logTitle.getStyleClass().add("section-label");
-        logList.getStyleClass().add("battle-log");
-        logList.setCellFactory(list -> new BattleLogCell());
-        logList.setPlaceholder(new Label("Todavía no hay disparos."));
-        VBox.setVgrow(logList, Priority.ALWAYS);
-
-        VBox sidebar = new VBox(10,
-                turnCard,
-                enemyLabel, enemyProgress, enemyProgressLabel,
-                humanLabel, humanProgress, humanProgressLabel,
-                logTitle, logList);
-        sidebar.getStyleClass().add("side-panel");
-        sidebar.setPadding(new Insets(16));
-        sidebar.setPrefWidth(300);
-        sidebar.setMinWidth(280);
-        VBox.setVgrow(sidebar, Priority.ALWAYS);
-        return sidebar;
-    }
-
-    private HBox buildFooter() {
-        Circle dot = new Circle(4, ViewPalette.ACCENT);
-        messageLabel.getStyleClass().add("message-text");
-        messageLabel.setWrapText(true);
-        HBox messageBox = new HBox(9, dot, messageLabel);
-        messageBox.setAlignment(Pos.CENTER_LEFT);
-
-        Label hint = new Label("Acierta para conservar el turno · Agua cede el turno");
-        hint.getStyleClass().add("footer-hint");
-        Label autosave = new Label("● Autoguardado");
-        autosave.getStyleClass().add("autosave-pill");
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        HBox footer = new HBox(16, messageBox, spacer, autosave, hint);
-        footer.setAlignment(Pos.CENTER_LEFT);
-        footer.getStyleClass().add("status-bar");
-        footer.setPadding(new Insets(11, 16, 11, 16));
-        return footer;
+    private void loadFxml() {
+        FXMLLoader loader = new FXMLLoader(GameView.class.getResource("game-view.fxml"));
+        loader.setRoot(this);
+        loader.setController(this);
+        try {
+            loader.load();
+        } catch (IOException exception) {
+            throw new IllegalStateException("No se pudo cargar game-view.fxml", exception);
+        }
     }
 
     private void fireAtEnemy(Coordinate coordinate) {

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="TOP_LEFT" spacing="10" prefWidth="440" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets top="2" right="4" bottom="2" left="4"/>
+    </padding>
+    <Label text="AYUDA RÁPIDA" styleClass="pill, pill-accent"/>
+    <Label text="Reglas de la batalla" styleClass="form-title"/>
+    <Label text="Hunde los diez barcos enemigos antes de que la máquina hunda los tuyos."
+           styleClass="form-description" wrapText="true" maxWidth="420"/>
+    <VBox spacing="5">
+        <Label text="FLOTA DE CADA JUGADOR" styleClass="section-label"/>
+        <GridPane hgap="24" vgap="4">
+            <columnConstraints>
+                <ColumnConstraints minWidth="140"/>
+                <ColumnConstraints minWidth="70" halignment="CENTER"/>
+                <ColumnConstraints minWidth="80" halignment="CENTER"/>
+            </columnConstraints>
+            <children>
+                <Label text="Barco" styleClass="section-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <Label text="Cantidad" styleClass="section-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Label text="Casillas" styleClass="section-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                <Label text="Portaaviones" styleClass="help-rule" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <Label text="1" styleClass="help-rule" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                <Label text="4" styleClass="help-rule" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                <Label text="Submarino" styleClass="help-rule" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <Label text="2" styleClass="help-rule" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                <Label text="3" styleClass="help-rule" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                <Label text="Destructor" styleClass="help-rule" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                <Label text="3" styleClass="help-rule" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                <Label text="2" styleClass="help-rule" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+                <Label text="Fragata" styleClass="help-rule" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                <Label text="4" styleClass="help-rule" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                <Label text="1" styleClass="help-rule" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
+            </children>
+        </GridPane>
+    </VBox>
+    <VBox spacing="4">
+        <Label text="RESULTADO DE CADA DISPARO" styleClass="section-label"/>
+        <Label text="•  Agua: la casilla estaba vacía; el turno pasa a la máquina."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+        <Label text="•  Tocado: diste a un barco; vuelves a disparar."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+        <Label text="•  Hundido: completaste todas las casillas del barco; vuelves a disparar."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+        <Label text="•  Tablero enemigo: un barco tocado solo muestra la explosión; su casco se revela al hundirse."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+    </VBox>
+    <VBox spacing="4">
+        <Label text="CONTROLES Y COLOCACIÓN" styleClass="section-label"/>
+        <Label text="•  Disparo: haz clic en una casilla del tablero enemigo."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+        <Label text="•  Colocación: arrastra un barco de la flota al tablero o selecciónalo y haz clic en una casilla."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+        <Label text="•  Ayuda: pulsa F1 o el botón Ayuda para abrir esta ventana."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+        <Label text="•  Flota: los barcos no pueden superponerse ni salir del tablero y no se mueven cuando empieza la batalla."
+               styleClass="help-rule" wrapText="true" maxWidth="420"/>
+    </VBox>
+</VBox>

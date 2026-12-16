@@ -3,12 +3,14 @@ Juan David Silva Restrepo - Juan Sebastian Sanclemente - Eduardo Ruales
 
 ## Características
 
-- Interfaz gráfica JavaFX con tema oscuro, figuras 2D y hoja de estilos propia.
+- Interfaz gráfica JavaFX con tema oscuro, figuras 2D, vistas FXML compatibles
+  con Scene Builder y hoja de estilos propia.
 - Dos tableros de 10 × 10: territorio propio y territorio enemigo.
 - Flota de 10 barcos por jugador: 1 portaaviones, 2 submarinos, 3 destructores y
   4 fragatas.
-- Colocación manual (clic, orientación horizontal/vertical, vista previa y
-  validación) o aleatoria.
+- Colocación manual arrastrando un barco desde su tarjeta al tablero o haciendo
+  clic en una casilla, con orientación horizontal/vertical, vista previa y
+  validación; también se puede colocar la flota al azar.
 - Disparos con resultado **agua**, **tocado** o **hundido**, con cambio de turno
   según las reglas.
 - Máquina autónoma que elige casillas al azar y conserva el turno cuando acierta.
@@ -23,8 +25,10 @@ Juan David Silva Restrepo - Juan Sebastian Sanclemente - Eduardo Ruales
 ## Cómo jugar
 
 1. Escribe tu nickname y pulsa **Desplegar mi flota**.
-2. Selecciona un barco en el panel derecho, elige la orientación y haz clic en el
-   tablero para colocarlo. También puedes usar **Colocar al azar**.
+2. Arrastra un barco desde el panel derecho hasta una casilla del tablero o
+   selecciónalo, elige la orientación y haz clic en la casilla. La vista previa
+   en verde o rojo indica si la posición es válida. También puedes usar
+   **Colocar al azar**.
 3. Antes de comenzar puedes pulsar **Ver tablero enemigo** para comprobar la
    posición de la flota de la máquina. Esta vista desaparece al iniciar la
    partida.
@@ -65,9 +69,9 @@ Nielsen:
 | 2  | **Relación entre el sistema y el mundo real** | Se usan términos navales conocidos (flota, portaaviones, submarino, destructor, fragata, agua, tocado, hundido) y coordenadas A–J / 1–10 como en el juego de mesa. |
 | 3  | **Control y libertad del usuario** | El jugador puede volver al menú, abandonar con confirmación, continuar o iniciar una partida nueva, retirar o recolocar barcos durante la preparación, colocar la flota al azar y jugar otra vez al terminar. |
 | 4  | **Consistencia y estándares** | Todas las pantallas comparten el mismo tema oscuro, tipografías, botones, colores de estado y vocabulario; la máquina y el jugador siguen exactamente las mismas reglas. |
-| 5  | **Prevención de errores** | La vista previa de colocación marca en verde o rojo las posiciones válidas, el tablero enemigo solo acepta clic cuando es el turno del jugador, el nickname se valida y el guardado usa un archivo temporal con movimiento atómico. |
+| 5  | **Prevención de errores** | La vista previa de colocación marca en verde o rojo las posiciones válidas mientras se arrastra o se pasa el ratón, el tablero enemigo solo acepta clic cuando es el turno del jugador, el nickname se valida y el guardado usa un archivo temporal con movimiento atómico. |
 | 6  | **Reconocimiento antes que recuerdo** | La leyenda de colores, las tarjetas de flota con cantidades, los tooltips por casilla, las pistas de la barra inferior y el diálogo de ayuda muestran la información necesaria sin tener que memorizarla. |
-| 7  | **Flexibilidad y eficiencia de uso** | Se puede colocar la flota con clic o al azar, girar la orientación con **R**, consultar la ayuda con **F1** y disparar con un solo clic. |
+| 7  | **Flexibilidad y eficiencia de uso** | Se puede colocar la flota arrastrando un barco o con clic, o al azar, girar la orientación con **R**, consultar la ayuda con **F1** y disparar con un solo clic. |
 | 8  | **Diseño estético y minimalista** | La paleta oceánica, las figuras 2D y la jerarquía de tarjetas separan tableros, acciones y registro sin saturar la pantalla. |
 | 9  | **Ayudar a reconocer, diagnosticar y recuperarse de errores** | Los mensajes usan tonos diferenciados (información, éxito, advertencia, peligro), los errores de colocación o de guardado explican qué ocurrió y una partida guardada corrupta invita a empezar de nuevo sin cerrar la aplicación. |
 | 10 | **Ayuda y documentación** | El botón **Ayuda** y la tecla **F1** abren un resumen de reglas, flota y controles; además hay tooltips, README y Javadoc en todas las clases públicas. |
@@ -121,6 +125,30 @@ Además, `ShipFigure.create` actúa como un *Factory Method* en la vista:
 centraliza la construcción de las figuras 2D del casco, la explosión y el barco
 hundido.
 
+## Vistas FXML y Scene Builder
+
+Las pantallas y diálogos declaran su estructura estática en archivos FXML que
+pueden abrirse y editarse con **Scene Builder**:
+
+| Vista | FXML | Responsabilidad de la clase Java |
+| ----- | ---- | --------------------------------- |
+| Bienvenida | `start-view.fxml` | Valida el nickname y añade el panel de partida guardada (HU-6). |
+| Colocación | `placement-view.fxml` | Inserta el tablero, conecta las tarjetas arrastrables, la orientación y los botones. |
+| Batalla | `game-view.fxml` | Inserta los tableros, actualiza turnos, progreso y registro, y gestiona la ayuda. |
+| Ayuda | `help-dialog.fxml` | Carga el contenido del diálogo de reglas. |
+| Verificación enemiga | `opponent-preview-dialog.fxml` | Inserta el tablero de solo lectura con la flota de la máquina (HU-3). |
+
+Los componentes reutilizables (`BoardView`, `BoardPanel`, `FleetCard` y
+`ShipFigure`) se construyen por código y se insertan en los contenedores
+definidos en FXML, porque contienen comportamiento interactivo y figuras
+dinámicas. El estilo sigue centralizado en `game.css`.
+
+Para arrastrar y soltar, `FleetCard` inicia el arrastre con el formato
+`FleetCard.SHIP_TYPE_FORMAT`, `PlacementView` escucha los eventos sobre el
+tablero y `BoardView.getCoordinateAt` traduce la posición del puntero a una
+coordenada. El tablero muestra la misma vista previa válida/inválida que al
+colocar con clic y conserva la orientación seleccionada.
+
 ## Hilos y concurrencia
 
 - La interfaz se ejecuta en el **hilo de la aplicación JavaFX** (*JavaFX
@@ -173,7 +201,13 @@ batalla-naval/
 │       ├── BoardView.java, BoardPanel.java, ShipFigure.java
 │       ├── OpponentPreviewDialog.java, HelpDialog.java
 │       └── Alerts.java, ViewPalette.java, LegendView.java, FleetCard.java
-├── src/main/resources/com/battleship/view/game.css
+├── src/main/resources/com/battleship/view/
+│   ├── game.css
+│   ├── start-view.fxml
+│   ├── placement-view.fxml
+│   ├── game-view.fxml
+│   ├── help-dialog.fxml
+│   └── opponent-preview-dialog.fxml
 ├── src/test/java/com/battleship/
 │   ├── model/BoardTest.java, CoordinateTest.java
 │   ├── model/RandomFleetPlacerTest.java, HuntTargetShotStrategyTest.java
@@ -203,8 +237,7 @@ batalla-naval/
 ## Tecnologías
 
 - **Java 17**
-- **JavaFX 17** (controles, gráficos y CSS; interfaz construida por código, sin
-  FXML)
+- **JavaFX 17** (controles, gráficos, FXML editable con Scene Builder y CSS)
 - **Maven Wrapper**
 - **JUnit 5**
 - **Git / GitHub** con ramas y Pull Requests por historia de usuario

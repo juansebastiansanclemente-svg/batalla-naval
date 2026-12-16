@@ -2,24 +2,26 @@ package com.battleship.view;
 
 import com.battleship.controller.GameController;
 import com.battleship.model.GameStatus;
-import com.battleship.model.ShipType;
 import com.battleship.persistence.SaveSummary;
+import java.io.IOException;
 import javafx.animation.FadeTransition;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 
 /**
  * Welcome screen where the player enters a nickname and starts a new game.
+ *
+ * <p>The layout is declared in {@code start-view.fxml}, so it can be edited
+ * with Scene Builder; this class injects the dynamic nodes, loads the saved
+ * match panel (HU-6) and handles the form validation.</p>
  *
  * @author Batalla Naval team
  */
@@ -27,9 +29,17 @@ public final class StartView extends StackPane {
 
     private final GameController controller;
     private final MainView mainView;
-    private final TextField nicknameField = new TextField();
-    private final Label errorLabel = new Label();
-    private final Button startButton = new Button("Desplegar mi flota");
+
+    @FXML
+    private HBox content;
+    @FXML
+    private VBox dynamicMessages;
+    @FXML
+    private TextField nicknameField;
+    @FXML
+    private Label errorLabel;
+    @FXML
+    private Button startButton;
 
     /**
      * Creates the welcome screen.
@@ -44,14 +54,18 @@ public final class StartView extends StackPane {
         this.controller = controller;
         this.mainView = mainView;
         getStyleClass().add("start-screen");
-
-        VBox hero = buildHero();
-        VBox form = buildForm(savedGame, notice);
-        HBox content = new HBox(56, hero, form);
-        content.setAlignment(Pos.CENTER);
-        content.setMaxWidth(1120);
-        getChildren().add(content);
+        loadFxml();
         StackPane.setMargin(content, new Insets(30, 40, 30, 40));
+
+        nicknameField.setOnAction(event -> startGame());
+        startButton.setOnAction(event -> startGame());
+
+        if (notice != null && !notice.isBlank()) {
+            dynamicMessages.getChildren().add(noticeLabel(notice));
+        }
+        if (savedGame != null) {
+            dynamicMessages.getChildren().add(savedGameBox(savedGame));
+        }
 
         FadeTransition fade = new FadeTransition(Duration.millis(420), content);
         fade.setFromValue(0);
@@ -64,121 +78,15 @@ public final class StartView extends StackPane {
         nicknameField.requestFocus();
     }
 
-    private VBox buildHero() {
-        Label eyebrow = new Label("FPOE · MINIPROYECTO 4");
-        eyebrow.getStyleClass().add("eyebrow");
-
-        Label title = new Label("BATALLA\nNAVAL");
-        title.getStyleClass().add("hero-title");
-
-        Label subtitle = new Label(
-                "Comanda tu flota, lee el océano y hunde los diez barcos enemigos "
-                        + "antes de que la máquina encuentre los tuyos.");
-        subtitle.getStyleClass().add("hero-subtitle");
-        subtitle.setWrapText(true);
-        subtitle.setMaxWidth(500);
-
-        HBox stats = new HBox(10,
-                stat("10 × 10", "Tablero"),
-                stat("10", "Barcos"),
-                stat("2", "Tableros"),
-                stat("1", "Rival"));
-        stats.getStyleClass().add("hero-stats");
-
-        VBox fleet = new VBox(8,
-                sectionLabel("TU FLOTA"),
-                fleetRow(ShipType.CARRIER, "1 portaaviones"),
-                fleetRow(ShipType.SUBMARINE, "2 submarinos"),
-                fleetRow(ShipType.DESTROYER, "3 destructores"),
-                fleetRow(ShipType.FRIGATE, "4 fragatas"));
-        fleet.getStyleClass().add("fleet-summary");
-
-        VBox hero = new VBox(22, eyebrow, title, subtitle, stats, fleet);
-        hero.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(hero, Priority.ALWAYS);
-        return hero;
-    }
-
-    private Label sectionLabel(String text) {
-        Label label = new Label(text);
-        label.getStyleClass().add("section-label");
-        return label;
-    }
-
-    private HBox fleetRow(ShipType type, String text) {
-        Rectangle swatch = new Rectangle(34, 9, ViewPalette.shipColor(type));
-        swatch.setArcWidth(4);
-        swatch.setArcHeight(4);
-        Label label = new Label(text);
-        label.getStyleClass().add("fleet-summary-text");
-        HBox row = new HBox(10, swatch, label);
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
-    }
-
-    private VBox stat(String value, String caption) {
-        Label valueLabel = new Label(value);
-        valueLabel.getStyleClass().add("stat-value");
-        Label captionLabel = new Label(caption);
-        captionLabel.getStyleClass().add("stat-caption");
-        VBox stat = new VBox(2, valueLabel, captionLabel);
-        stat.getStyleClass().add("stat-card");
-        stat.setAlignment(Pos.CENTER);
-        stat.setPadding(new Insets(8, 14, 8, 14));
-        return stat;
-    }
-
-    private VBox buildForm(SaveSummary savedGame, String notice) {
-        Label cardEyebrow = new Label("NUEVA PARTIDA");
-        cardEyebrow.getStyleClass().add("eyebrow");
-
-        Label title = new Label("¿Listo para zarpar?");
-        title.getStyleClass().add("form-title");
-
-        Label description = new Label(
-                "Escribe tu nickname. Lo usaremos en el registro de la partida y en el archivo de guardado.");
-        description.getStyleClass().add("form-description");
-        description.setWrapText(true);
-
-        Label nicknameLabel = new Label("NICKNAME");
-        nicknameLabel.getStyleClass().add("field-label");
-        nicknameField.setPromptText("Ej. Capitán Silva");
-        nicknameField.getStyleClass().add("nickname-field");
-        nicknameField.setMaxWidth(Double.MAX_VALUE);
-        nicknameField.setOnAction(event -> startGame());
-
-        errorLabel.getStyleClass().add("error-label");
-        errorLabel.setWrapText(true);
-        errorLabel.setVisible(false);
-        errorLabel.setManaged(false);
-
-        startButton.getStyleClass().addAll("button", "button-primary", "button-wide");
-        startButton.setMaxWidth(Double.MAX_VALUE);
-        startButton.setOnAction(event -> startGame());
-
-        VBox help = new VBox(6,
-                helpLine("1", "Coloca tus 10 barcos en el tablero de posición."),
-                helpLine("2", "Dispara al territorio enemigo: agua, tocado o hundido."),
-                helpLine("3", "Repite turno si aciertas. Gana quien hunda toda la flota."));
-        help.getStyleClass().add("help-box");
-
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
-
-        VBox card = new VBox(14);
-        if (notice != null && !notice.isBlank()) {
-            card.getChildren().add(noticeLabel(notice));
+    private void loadFxml() {
+        FXMLLoader loader = new FXMLLoader(StartView.class.getResource("start-view.fxml"));
+        loader.setRoot(this);
+        loader.setController(this);
+        try {
+            loader.load();
+        } catch (IOException exception) {
+            throw new IllegalStateException("No se pudo cargar start-view.fxml", exception);
         }
-        if (savedGame != null) {
-            card.getChildren().add(savedGameBox(savedGame));
-        }
-        card.getChildren().addAll(cardEyebrow, title, description, nicknameLabel, nicknameField,
-                errorLabel, startButton, spacer, help);
-        card.getStyleClass().add("form-card");
-        card.setPadding(new Insets(30));
-        card.setPrefWidth(420);
-        card.setMaxWidth(420);
-        return card;
     }
 
     /**
@@ -225,17 +133,6 @@ public final class StartView extends StackPane {
         label.getStyleClass().add("notice-label");
         label.setWrapText(true);
         return label;
-    }
-
-    private HBox helpLine(String number, String text) {
-        Label index = new Label(number);
-        index.getStyleClass().add("help-index");
-        Label label = new Label(text);
-        label.getStyleClass().add("help-text");
-        label.setWrapText(true);
-        HBox line = new HBox(10, index, label);
-        line.setAlignment(Pos.TOP_LEFT);
-        return line;
     }
 
     private void startGame() {

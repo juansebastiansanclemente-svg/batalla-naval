@@ -6,32 +6,41 @@ import com.battleship.model.Coordinate;
 import com.battleship.model.InvalidPlacementException;
 import com.battleship.model.Orientation;
 import com.battleship.model.ShipType;
+import java.io.IOException;
 import java.util.EnumMap;
 import java.util.Map;
 import javafx.animation.FadeTransition;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.geometry.Bounds;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.DragEvent;
+import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 /**
  * Screen used to place the human fleet before the battle starts.
  *
- * <p>The board is interactive: selecting a ship and clicking a cell places it.
- * A live preview in green or red shows whether the candidate position is valid.
- * The same screen exposes the orientation controls, the random placement helper
- * and the button that starts the battle.</p>
+ * <p>The board is interactive: selecting a ship and clicking a cell places it,
+ * and the fleet cards can also be dragged onto the board. A live preview in
+ * green or red shows whether the candidate position is valid. The screen
+ * exposes the orientation controls, the random placement helper and the button
+ * that starts the battle.</p>
+ *
+ * <p>The layout is declared in {@code placement-view.fxml} for editing with
+ * Scene Builder; the board and the draggable fleet cards are reusable JavaFX
+ * components added to the FXML containers.</p>
  *
  * @author Batalla Naval team
  */
@@ -42,16 +51,43 @@ public final class PlacementView extends BorderPane {
     private final BoardView boardView = new BoardView(true, true);
     private final BoardPanel boardPanel = new BoardPanel(
             "Tu tablero de posición",
-            "Selecciona un barco y haz clic en una casilla. Clic sobre un barco para retirarlo.",
+            "Arrastra un barco o selecciónalo y haz clic en una casilla. Clic sobre un barco para retirarlo.",
             boardView, true);
     private final Map<ShipType, FleetCard> fleetCards = new EnumMap<>(ShipType.class);
-    private final Label statusLabel = new Label();
-    private final ProgressBar progressBar = new ProgressBar(0);
-    private final Label progressLabel = new Label();
-    private final Button startButton = new Button("Comenzar batalla");
-    private final Button previewButton = new Button("Ver tablero enemigo");
+
+    @FXML
+    private Button backButton;
+    @FXML
+    private Label nicknameLabel;
+    @FXML
+    private Button previewButton;
+    @FXML
+    private VBox boardContainer;
+    @FXML
+    private ProgressBar progressBar;
+    @FXML
+    private Label progressLabel;
+    @FXML
+    private VBox fleetCardsBox;
+    @FXML
+    private ToggleButton horizontalButton;
+    @FXML
+    private ToggleButton verticalButton;
+    @FXML
+    private Button undoButton;
+    @FXML
+    private Button clearButton;
+    @FXML
+    private Button randomButton;
+    @FXML
+    private Label statusLabel;
+    @FXML
+    private Button startButton;
+
     private ShipType selectedType;
     private Orientation orientation = Orientation.HORIZONTAL;
+    private boolean draggingShip;
+    private Coordinate dragPreviewCoordinate;
 
     /**
      * Creates the placement screen.
@@ -63,17 +99,53 @@ public final class PlacementView extends BorderPane {
         this.controller = controller;
         this.mainView = mainView;
         getStyleClass().add("screen");
-        setTop(buildHeader());
-        setCenter(buildContent());
-        setPadding(new Insets(18, 28, 24, 28));
+        loadFxml();
 
+        boardContainer.getChildren().add(boardPanel);
+        boardPanel.setMaxHeight(Double.MAX_VALUE);
+        nicknameLabel.setText("Jugador: " + controller.getNickname());
+
+        backButton.setOnAction(event -> leavePlacement());
+        previewButton.setTooltip(new Tooltip(
+                "Disponible solo antes de comenzar la partida (HU-3)."));
+        previewButton.setOnAction(event -> showOpponentPreview());
+
+        ToggleGroup orientationGroup = new ToggleGroup();
+        horizontalButton.setToggleGroup(orientationGroup);
+        verticalButton.setToggleGroup(orientationGroup);
+        horizontalButton.setSelected(true);
+        horizontalButton.setOnAction(event -> setOrientation(Orientation.HORIZONTAL));
+        verticalButton.setOnAction(event -> setOrientation(Orientation.VERTICAL));
+
+        randomButton.setOnAction(event -> {
+            controller.randomizeHumanFleet();
+            selectedType = null;
+            refresh();
+        });
+        undoButton.setOnAction(event -> {
+            controller.removeLastHumanShip();
+            selectFirstAvailable();
+            refresh();
+        });
+        clearButton.setOnAction(event -> {
+            controller.clearHumanFleet();
+            selectFirstAvailable();
+            refresh();
+        });
+        startButton.setOnAction(event -> startBattle());
+
+        populateFleetCards();
         boardView.setOnCellClicked(this::handleBoardClick);
         boardView.setOnCellHovered(this::handleHover);
+        boardView.setOnDragOver(this::handleDragOver);
+        boardView.setOnDragDropped(this::handleDragDropped);
+        boardView.setOnDragExited(this::handleDragExited);
         setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.R) {
                 toggleOrientation();
             }
         });
+
         selectFirstAvailable();
         refresh();
 
@@ -83,138 +155,40 @@ public final class PlacementView extends BorderPane {
         fade.play();
     }
 
-    private HBox buildHeader() {
-        Button back = new Button("← Menú");
-        back.getStyleClass().addAll("button", "button-ghost");
-        back.setOnAction(event -> leavePlacement());
-
-        VBox titles = new VBox(2,
-                new Label("Despliega tu flota"),
-                styledLabel("Jugador: " + controller.getNickname(), "header-subtitle"));
-        ((Label) titles.getChildren().get(0)).getStyleClass().add("screen-title");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        previewButton.getStyleClass().addAll("button", "button-secondary");
-        previewButton.setTooltip(new Tooltip(
-                "Disponible solo antes de comenzar la partida (HU-3)."));
-        previewButton.setOnAction(event -> showOpponentPreview());
-
-        Label step = new Label("PASO 1 DE 2");
-        step.getStyleClass().addAll("pill", "pill-accent");
-        HBox header = new HBox(16, back, titles, spacer, previewButton, step);
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.getStyleClass().add("screen-header");
-        header.setPadding(new Insets(0, 0, 14, 0));
-        return header;
+    private void loadFxml() {
+        FXMLLoader loader = new FXMLLoader(PlacementView.class.getResource("placement-view.fxml"));
+        loader.setRoot(this);
+        loader.setController(this);
+        try {
+            loader.load();
+        } catch (IOException exception) {
+            throw new IllegalStateException("No se pudo cargar placement-view.fxml", exception);
+        }
     }
 
-    private Label styledLabel(String text, String styleClass) {
-        Label label = new Label(text);
-        label.getStyleClass().add(styleClass);
-        return label;
-    }
-
-    private HBox buildContent() {
-        boardPanel.setMaxHeight(Double.MAX_VALUE);
-        HBox content = new HBox(22, boardPanel, buildSidebar());
-        content.setAlignment(Pos.TOP_CENTER);
-        HBox.setHgrow(boardPanel, Priority.ALWAYS);
-        return content;
-    }
-
-    private VBox buildSidebar() {
-        VBox fleetCardsBox = new VBox(8);
+    private void populateFleetCards() {
         for (ShipType type : ShipType.values()) {
             FleetCard card = new FleetCard(type);
             card.setOnMouseClicked(event -> selectType(type));
+            card.setOnDragDetected(event -> startShipDrag(card, type, event));
+            card.setOnDragDone(event -> finishShipDrag(card));
             fleetCards.put(type, card);
             fleetCardsBox.getChildren().add(card);
         }
-
-        ToggleGroup group = new ToggleGroup();
-        ToggleButton horizontal = new ToggleButton("Horizontal");
-        ToggleButton vertical = new ToggleButton("Vertical");
-        horizontal.setToggleGroup(group);
-        vertical.setToggleGroup(group);
-        horizontal.setSelected(true);
-        for (ToggleButton button : new ToggleButton[]{horizontal, vertical}) {
-            button.getStyleClass().add("toggle-chip");
-            button.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(button, Priority.ALWAYS);
-        }
-        horizontal.setOnAction(event -> setOrientation(Orientation.HORIZONTAL));
-        vertical.setOnAction(event -> setOrientation(Orientation.VERTICAL));
-        HBox orientationRow = new HBox(8, horizontal, vertical);
-
-        Button random = new Button("Colocar al azar");
-        random.getStyleClass().addAll("button", "button-secondary");
-        random.setMaxWidth(Double.MAX_VALUE);
-        random.setOnAction(event -> {
-            controller.randomizeHumanFleet();
-            selectedType = null;
-            refresh();
-        });
-
-        Button undo = new Button("Quitar último");
-        Button clear = new Button("Limpiar");
-        undo.getStyleClass().addAll("button", "button-ghost");
-        clear.getStyleClass().addAll("button", "button-ghost");
-        undo.setMaxWidth(Double.MAX_VALUE);
-        clear.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(undo, Priority.ALWAYS);
-        HBox.setHgrow(clear, Priority.ALWAYS);
-        undo.setOnAction(event -> {
-            controller.removeLastHumanShip();
-            selectFirstAvailable();
-            refresh();
-        });
-        clear.setOnAction(event -> {
-            controller.clearHumanFleet();
-            selectFirstAvailable();
-            refresh();
-        });
-
-        progressBar.setMaxWidth(Double.MAX_VALUE);
-        progressBar.getStyleClass().add("fleet-progress");
-        progressLabel.getStyleClass().add("muted-label");
-
-        startButton.getStyleClass().addAll("button", "button-primary", "button-wide");
-        startButton.setMaxWidth(Double.MAX_VALUE);
-        startButton.setOnAction(event -> startBattle());
-
-        statusLabel.getStyleClass().add("status-line");
-        statusLabel.setWrapText(true);
-
-        VBox sidebar = new VBox(14,
-                styledLabel("TU FLOTA", "section-label"),
-                progressBar,
-                progressLabel,
-                fleetCardsBox,
-                styledLabel("ORIENTACIÓN", "section-label"),
-                orientationRow,
-                new HBox(8, undo, clear),
-                random,
-                statusLabel,
-                startButton);
-        sidebar.getStyleClass().add("side-panel");
-        sidebar.setPadding(new Insets(18));
-        sidebar.setPrefWidth(330);
-        sidebar.setMinWidth(300);
-        return sidebar;
     }
 
     private void selectType(ShipType type) {
         int remaining = controller.getRemainingFleet().getOrDefault(type, 0);
         if (remaining <= 0) {
-            setStatus("Ya colocaste todos los barcos de este tipo. Clic sobre uno para retirarlo.", "warn");
+            setStatus("Ya colocaste todos los barcos de este tipo. Clic sobre uno para retirarlo.",
+                    "warn");
             return;
         }
         selectedType = type;
         boardView.clearPlacementPreview();
         refreshCards();
-        setStatus(type.getDisplayName() + " seleccionado. Elige la casilla inicial.", "info");
+        setStatus(type.getDisplayName()
+                + " seleccionado. Arrástralo o elige la casilla inicial.", "info");
     }
 
     private void selectFirstAvailable() {
@@ -262,12 +236,105 @@ public final class PlacementView extends BorderPane {
     }
 
     private void handleHover(Coordinate coordinate) {
+        if (draggingShip) {
+            return;
+        }
         if (coordinate == null || selectedType == null
                 || controller.getRemainingFleet().getOrDefault(selectedType, 0) <= 0) {
             boardView.clearPlacementPreview();
             return;
         }
         boardView.setPlacementPreview(selectedType, coordinate, orientation);
+    }
+
+    private void startShipDrag(FleetCard card, ShipType type, MouseEvent event) {
+        if (controller.getRemainingFleet().getOrDefault(type, 0) <= 0) {
+            setStatus("Ya colocaste todos los barcos de este tipo. Clic sobre uno para retirarlo.",
+                    "warn");
+            event.consume();
+            return;
+        }
+        selectedType = type;
+        draggingShip = true;
+        card.setOpacity(0.55);
+        clearDragPreview();
+        refreshCards();
+        Dragboard dragboard = card.startDragAndDrop(TransferMode.COPY);
+        ClipboardContent content = new ClipboardContent();
+        content.put(FleetCard.SHIP_TYPE_FORMAT, type);
+        dragboard.setContent(content);
+        event.consume();
+    }
+
+    private void finishShipDrag(FleetCard card) {
+        draggingShip = false;
+        card.setOpacity(1);
+        clearDragPreview();
+    }
+
+    private void handleDragOver(DragEvent event) {
+        ShipType type = draggedShipType(event.getDragboard());
+        if (type == null) {
+            return;
+        }
+        Coordinate coordinate = boardView.getCoordinateAt(event.getSceneX(), event.getSceneY());
+        if (coordinate == null) {
+            clearDragPreview();
+            return;
+        }
+        event.acceptTransferModes(TransferMode.COPY);
+        if (!coordinate.equals(dragPreviewCoordinate)) {
+            dragPreviewCoordinate = coordinate;
+            boardView.setPlacementPreview(type, coordinate, orientation);
+        }
+        event.consume();
+    }
+
+    private void handleDragExited(DragEvent event) {
+        Bounds bounds = boardView.localToScene(boardView.getBoundsInLocal());
+        if (!bounds.contains(event.getSceneX(), event.getSceneY())) {
+            clearDragPreview();
+        }
+    }
+
+    private void handleDragDropped(DragEvent event) {
+        ShipType type = draggedShipType(event.getDragboard());
+        Coordinate coordinate = boardView.getCoordinateAt(event.getSceneX(), event.getSceneY());
+        boolean success = false;
+        if (type != null && coordinate != null) {
+            try {
+                controller.placeHumanShip(type, coordinate, orientation);
+                setStatus(type.getDisplayName() + " colocado en " + coordinate.toNotation() + ".",
+                        "ok");
+                selectedType = type;
+                if (controller.getRemainingFleet().getOrDefault(type, 0) == 0) {
+                    selectFirstAvailable();
+                }
+                success = true;
+            } catch (InvalidPlacementException exception) {
+                setStatus(exception.getMessage() + ". Prueba otra casilla.", "error");
+            }
+        } else if (type != null) {
+            setStatus("Suelta el barco sobre una casilla del tablero.", "warn");
+        }
+        draggingShip = false;
+        clearDragPreview();
+        refresh();
+        event.setDropCompleted(success);
+        event.consume();
+    }
+
+    private ShipType draggedShipType(Dragboard dragboard) {
+        if (dragboard == null || !dragboard.hasContent(FleetCard.SHIP_TYPE_FORMAT)) {
+            return null;
+        }
+        Object content = dragboard.getContent(FleetCard.SHIP_TYPE_FORMAT);
+        return content instanceof ShipType ? (ShipType) content : null;
+    }
+
+    private void clearDragPreview() {
+        dragPreviewCoordinate = null;
+        boardView.clearPlacementPreview();
     }
 
     /**
@@ -323,7 +390,8 @@ public final class PlacementView extends BorderPane {
         if (controller.isHumanFleetComplete()) {
             setStatus("Flota completa. ¡Puedes comenzar la batalla!", "ok");
         } else if (statusLabel.getText() == null || statusLabel.getText().isEmpty()) {
-            setStatus("Selecciona un barco y haz clic en el tablero.", "info");
+            setStatus("Arrastra un barco al tablero o selecciónalo y haz clic en una casilla.",
+                    "info");
         }
     }
 

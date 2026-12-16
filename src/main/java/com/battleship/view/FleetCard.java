@@ -5,6 +5,8 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.DataFormat;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -15,11 +17,17 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 
 /**
- * Selectable card that represents a ship type in the placement screen.
+ * Selectable and draggable card that represents a ship type in the placement screen.
+ *
+ * <p>The card exposes the {@link #SHIP_TYPE_FORMAT} data format so the board
+ * can identify the dragged ship during drag and drop.</p>
  *
  * @author Batalla Naval team
  */
 public final class FleetCard extends HBox {
+
+    /** Clipboard format used to carry the dragged {@link ShipType}. */
+    public static final DataFormat SHIP_TYPE_FORMAT = new DataFormat("com.battleship.ship-type");
 
     private final ShipType type;
     private final Label countLabel = new Label();
@@ -35,7 +43,9 @@ public final class FleetCard extends HBox {
         setSpacing(12);
         setAlignment(Pos.CENTER_LEFT);
         setPadding(new Insets(10, 12, 10, 12));
-        setCursor(Cursor.HAND);
+        setCursor(Cursor.OPEN_HAND);
+        Tooltip.install(this, new Tooltip(
+                "Arrastra el barco al tablero o haz clic para seleccionarlo."));
 
         StackPane icon = createIcon(type);
         Label name = new Label(type.getDisplayName());

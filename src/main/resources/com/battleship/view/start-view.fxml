@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+
+<fx:root type="javafx.scene.layout.StackPane" xmlns:fx="http://javafx.com/fxml/1">
+    <children>
+        <HBox fx:id="content" alignment="CENTER" maxWidth="1120" spacing="56">
+            <VBox alignment="CENTER_LEFT" spacing="22" HBox.hgrow="ALWAYS">
+                <Label text="FPOE · MINIPROYECTO 4" styleClass="eyebrow"/>
+                <Label text="BATALLA&#10;NAVAL" styleClass="hero-title"/>
+                <Label text="Comanda tu flota, lee el océano y hunde los diez barcos enemigos antes de que la máquina encuentre los tuyos."
+                       styleClass="hero-subtitle" wrapText="true" maxWidth="500"/>
+                <HBox spacing="10" styleClass="hero-stats">
+                    <VBox alignment="CENTER" spacing="2" styleClass="stat-card">
+                        <padding>
+                            <Insets top="8" right="14" bottom="8" left="14"/>
+                        </padding>
+                        <Label text="10 × 10" styleClass="stat-value"/>
+                        <Label text="Tablero" styleClass="stat-caption"/>
+                    </VBox>
+                    <VBox alignment="CENTER" spacing="2" styleClass="stat-card">
+                        <padding>
+                            <Insets top="8" right="14" bottom="8" left="14"/>
+                        </padding>
+                        <Label text="10" styleClass="stat-value"/>
+                        <Label text="Barcos" styleClass="stat-caption"/>
+                    </VBox>
+                    <VBox alignment="CENTER" spacing="2" styleClass="stat-card">
+                        <padding>
+                            <Insets top="8" right="14" bottom="8" left="14"/>
+                        </padding>
+                        <Label text="2" styleClass="stat-value"/>
+                        <Label text="Tableros" styleClass="stat-caption"/>
+                    </VBox>
+                    <VBox alignment="CENTER" spacing="2" styleClass="stat-card">
+                        <padding>
+                            <Insets top="8" right="14" bottom="8" left="14"/>
+                        </padding>
+                        <Label text="1" styleClass="stat-value"/>
+                        <Label text="Rival" styleClass="stat-caption"/>
+                    </VBox>
+                </HBox>
+                <VBox spacing="8" styleClass="fleet-summary">
+                    <Label text="TU FLOTA" styleClass="section-label"/>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Rectangle arcWidth="4" arcHeight="4" width="34" height="9"
+                                   styleClass="fleet-swatch-carrier"/>
+                        <Label text="1 portaaviones" styleClass="fleet-summary-text"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Rectangle arcWidth="4" arcHeight="4" width="34" height="9"
+                                   styleClass="fleet-swatch-submarine"/>
+                        <Label text="2 submarinos" styleClass="fleet-summary-text"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Rectangle arcWidth="4" arcHeight="4" width="34" height="9"
+                                   styleClass="fleet-swatch-destroyer"/>
+                        <Label text="3 destructores" styleClass="fleet-summary-text"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Rectangle arcWidth="4" arcHeight="4" width="34" height="9"
+                                   styleClass="fleet-swatch-frigate"/>
+                        <Label text="4 fragatas" styleClass="fleet-summary-text"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+            <VBox fx:id="formCard" spacing="14" styleClass="form-card" prefWidth="420" maxWidth="420">
+                <padding>
+                    <Insets top="30" right="30" bottom="30" left="30"/>
+                </padding>
+                <VBox fx:id="dynamicMessages" spacing="10"/>
+                <Label text="NUEVA PARTIDA" styleClass="eyebrow"/>
+                <Label text="¿Listo para zarpar?" styleClass="form-title"/>
+                <Label text="Escribe tu nickname. Lo usaremos en el registro de la partida y en el archivo de guardado."
+                       styleClass="form-description" wrapText="true"/>
+                <Label text="NICKNAME" styleClass="field-label"/>
+                <TextField fx:id="nicknameField" promptText="Ej. Capitán Silva"
+                           styleClass="nickname-field" maxWidth="Infinity"/>
+                <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"
+                       visible="false" managed="false"/>
+                <Button fx:id="startButton" text="Desplegar mi flota"
+                        styleClass="button, button-primary, button-wide" maxWidth="Infinity"/>
+                <Region VBox.vgrow="ALWAYS"/>
+                <VBox spacing="6" styleClass="help-box">
+                    <HBox alignment="TOP_LEFT" spacing="10">
+                        <Label text="1" styleClass="help-index"/>
+                        <Label text="Coloca tus 10 barcos en el tablero de posición."
+                               styleClass="help-text" wrapText="true"/>
+                    </HBox>
+                    <HBox alignment="TOP_LEFT" spacing="10">
+                        <Label text="2" styleClass="help-index"/>
+                        <Label text="Dispara al territorio enemigo: agua, tocado o hundido."
+                               styleClass="help-text" wrapText="true"/>
+                    </HBox>
+                    <HBox alignment="TOP_LEFT" spacing="10">
+                        <Label text="3" styleClass="help-index"/>
+                        <Label text="Repite turno si aciertas. Gana quien hunda toda la flota."
+                               styleClass="help-text" wrapText="true"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </HBox>
+    </children>
+</fx:root>
